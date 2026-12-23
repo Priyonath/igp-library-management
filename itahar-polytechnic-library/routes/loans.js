@@ -13,7 +13,7 @@ function formatDate(d = new Date()) {
 // POST /api/loans/issue (Issue book - Librarian/Admin)
 router.post('/issue', requireAuth, requireRole('librarian', 'admin'), async (req, res) => {
   try {
-    const { book_id, barcode, student_id, student_roll, due_date, notes } = req.body;
+    const { book_id, book_number, barcode, student_id, student_roll, due_date, notes } = req.body;
 
     const rollQuery = student_roll || student_id;
     if (!rollQuery) {
@@ -74,6 +74,11 @@ router.post('/issue', requireAuth, requireRole('librarian', 'admin'), async (req
     // 2. Identify Book and Available Copy
     let targetCopy = null;
     let targetBookId = parseInt(book_id, 10);
+
+    if (!targetBookId && book_number && book_number.trim() !== '') {
+      const [bnRows] = await db.query('SELECT id FROM books WHERE UPPER(book_number) = ?', [book_number.trim().toUpperCase()]);
+      if (bnRows.length > 0) targetBookId = bnRows[0].id;
+    }
 
     if (barcode && barcode.trim() !== '') {
       const [copyRows] = await db.query('SELECT * FROM book_copies WHERE barcode = ?', [barcode.trim()]);

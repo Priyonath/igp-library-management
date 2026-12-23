@@ -1,204 +1,149 @@
 -- =====================================================================
 -- ITAHAR GOVERNMENT POLYTECHNIC - COLLEGE LIBRARY MANAGEMENT SYSTEM
--- Comprehensive Production Seed Data (MySQL 8.0+)
+-- Presentation-Ready Seed Data (MySQL 8.0+)
+-- NO demo user profiles, NO hardcoded passwords, NO invented ISBNs,
+-- NO invented publishers, NO invented physical stock counts.
+-- Use scripts/create_admin.js to create real Admin/Librarian accounts.
 -- =====================================================================
 
 USE `itahar_library`;
-
--- Disable foreign key checks during seeding
 SET FOREIGN_KEY_CHECKS = 0;
 
--- 1. SEED ROLES
+-- 1. ROLES
 INSERT INTO `roles` (`id`, `name`, `description`) VALUES
-(1, 'admin', 'System Administrator with full institutional authority'),
-(2, 'librarian', 'Chief Librarian & Circulation Officer'),
+(1, 'admin', 'System Administrator / Principal with full institutional authority'),
+(2, 'librarian', 'Librarian & Manual Circulation Officer'),
 (3, 'student', 'Enrolled Polytechnic Student')
 ON DUPLICATE KEY UPDATE `description` = VALUES(`description`);
 
--- 2. SEED USERS (Password for all seed accounts: Password@123)
--- Hash: $2b$10$acrN.kXRNn8FV2uT82awJeonzAQ.IFtSnl1JoAjEqMKIszsJVPeSm
-INSERT INTO `users` (`id`, `role_id`, `student_id`, `name`, `email`, `password_hash`, `phone`, `department`, `semester`, `status`) VALUES
-(1, 1, NULL, 'Dr. B. K. Sarkar (Principal/Admin)', 'admin@itaharpolytechnic.edu.in', '$2b$10$acrN.kXRNn8FV2uT82awJeonzAQ.IFtSnl1JoAjEqMKIszsJVPeSm', '+91 9832100001', 'Administration', NULL, 'active'),
-(2, 2, NULL, 'Smt. Ananya Roy (Librarian)', 'librarian@itaharpolytechnic.edu.in', '$2b$10$acrN.kXRNn8FV2uT82awJeonzAQ.IFtSnl1JoAjEqMKIszsJVPeSm', '+91 9832100002', 'Library Science', NULL, 'active'),
-(3, 3, 'CS-2026-012', 'Sarah Jenkins', 'sarah.cs@itaharpolytechnic.edu.in', '$2b$10$acrN.kXRNn8FV2uT82awJeonzAQ.IFtSnl1JoAjEqMKIszsJVPeSm', '+91 9832100012', 'Computer Science & Technology', 'Semester 4', 'active'),
-(4, 3, 'EE-2026-045', 'David Miller', 'david.ee@itaharpolytechnic.edu.in', '$2b$10$acrN.kXRNn8FV2uT82awJeonzAQ.IFtSnl1JoAjEqMKIszsJVPeSm', '+91 9832100045', 'Electrical Engineering', 'Semester 4', 'active'),
-(5, 3, 'CS-2026-104', 'Marcus Vance', 'marcus.cs@itaharpolytechnic.edu.in', '$2b$10$acrN.kXRNn8FV2uT82awJeonzAQ.IFtSnl1JoAjEqMKIszsJVPeSm', '+91 9832100104', 'Computer Science & Technology', 'Semester 2', 'active'),
-(6, 3, 'ET-2026-029', 'Priya Sharma', 'priya.etce@itaharpolytechnic.edu.in', '$2b$10$acrN.kXRNn8FV2uT82awJeonzAQ.IFtSnl1JoAjEqMKIszsJVPeSm', '+91 9832100029', 'Electronics & Telecommunication', 'Semester 3', 'active'),
-(7, 3, 'CS-2026-155', 'Rohan Das (Pending Approval)', 'rohan.pending@itaharpolytechnic.edu.in', '$2b$10$acrN.kXRNn8FV2uT82awJeonzAQ.IFtSnl1JoAjEqMKIszsJVPeSm', '+91 9832100155', 'Computer Science & Technology', 'Semester 1', 'pending'),
-(8, 3, 'ME-2026-088', 'Amit Sen (Pending Approval)', 'amit.pending@itaharpolytechnic.edu.in', '$2b$10$acrN.kXRNn8FV2uT82awJeonzAQ.IFtSnl1JoAjEqMKIszsJVPeSm', '+91 9832100088', 'Mechanical Engineering', 'Semester 1', 'pending')
-ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);
-
--- 3. SEED CATEGORIES
+-- 2. DEPARTMENTS / CATEGORIES
 INSERT INTO `categories` (`id`, `name`, `code`, `description`) VALUES
-(1, 'Computer Science & Technology', 'CST', 'Computing, algorithms, software engineering, OS and networks'),
-(2, 'Electrical Engineering', 'EE', 'Power systems, circuits, machines and electrical technology'),
-(3, 'Electronics & Telecommunication', 'ETCE', 'Microprocessors, VLSI, digital signals and communications'),
-(4, 'Mechanical Engineering', 'ME', 'Thermodynamics, mechanics, fluid power and manufacturing'),
-(5, 'Civil Engineering', 'CE', 'Structures, surveying, geotechnical and environmental engineering'),
-(6, 'Mathematics', 'MATH', 'Applied engineering mathematics, calculus and linear algebra'),
-(7, 'Physics', 'PHY', 'Engineering physics, optics, electromagnetic theory'),
-(8, 'Humanities & Management', 'HUM', 'Technical communication, ethics and management')
+(1, 'Computer Science & Technology', 'CST', 'Diploma in Computer Science & Technology (Semesters 1–6)'),
+(2, 'Electrical Engineering', 'EE', 'Diploma in Electrical Engineering (Semesters 1–6)'),
+(3, 'Electronics & Telecommunication', 'ETCE', 'Diploma in Electronics & Telecommunication Engineering (Semesters 1–6)'),
+(4, 'Common Engineering', 'COMMON', 'Common Engineering & Applied Science subjects for Diploma programmes (Semesters 1–6)')
 ON DUPLICATE KEY UPDATE `description` = VALUES(`description`);
 
--- 4. SEED AUTHORS
-INSERT INTO `authors` (`id`, `name`, `biography`) VALUES
-(1, 'E. Balagurusamy', 'Former Vice Chancellor, Anna University and prominent author in computing'),
-(2, 'Abraham Silberschatz & Peter B. Galvin', 'Pioneering authors on Operating Systems and Database architectures'),
-(3, 'Henry F. Korth & S. Sudarshan', 'World-renowned textbook authors on relational database systems'),
-(4, 'B.L. Theraja & A.K. Theraja', 'Authors of standard reference textbooks in Electrical Technology in Asia'),
-(5, 'B.S. Grewal', 'Eminent mathematician and author of Higher Engineering Mathematics'),
-(6, 'Philip Kotler', 'Distinguished Professor of International Marketing at Kellogg School'),
-(7, 'Hugh D. Young & Roger A. Freedman', 'Renowned authors of University Physics with Modern Physics'),
-(8, 'Stuart Russell & Peter Norvig', 'Leading authorities on Artificial Intelligence and robotics'),
-(9, 'Andrew S. Tanenbaum', 'Pioneer in distributed computing and Computer Networks')
-ON DUPLICATE KEY UPDATE `biography` = VALUES(`biography`);
-
--- 5. SEED PUBLISHERS
-INSERT INTO `publishers` (`id`, `name`, `address`, `contact_email`) VALUES
-(1, 'McGraw-Hill Education', 'New York & New Delhi', 'info@mheducation.com'),
-(2, 'Pearson Education', 'London & Noida, India', 'support@pearson.com'),
-(3, 'S. Chand & Company', 'Ram Nagar, New Delhi', 'info@schandpublishing.com'),
-(4, 'Khanna Publishers', 'Nai Sarak, Delhi', 'contact@khannapublishers.in'),
-(5, 'Wiley India Pvt Ltd', 'New Delhi', 'csupport@wiley.com'),
-(6, 'Oxford University Press', 'YMCA Library Building, New Delhi', 'inquiries@oup.com')
-ON DUPLICATE KEY UPDATE `address` = VALUES(`address`);
-
--- 6. SEED BOOKS
-INSERT INTO `books` (`id`, `title`, `isbn`, `category_id`, `author_id`, `publisher_id`, `edition`, `publication_year`, `call_number`, `total_copies`, `available_copies`, `description`, `cover_url`) VALUES
-(1, 'Data Structures and Algorithms in C++', '978-0070141698', 1, 1, 1, '4th Edition', 2021, 'QA76.73.C153', 5, 5, 'Comprehensive coverage of linear and non-linear data structures, trees, graphs, sorting, and algorithmic complexities with modern C++ examples.', NULL),
-(2, 'Operating System Concepts', '978-1118063330', 1, 2, 5, '10th Edition', 2020, 'QA76.76.O63', 4, 3, 'The definitive guide to operating system fundamentals, processes, thread synchronization, memory management, and file system architectures.', NULL),
-(3, 'Database System Concepts', '978-0073523323', 1, 3, 1, '7th Edition', 2022, 'QA76.9.D3', 6, 6, 'Foundations of database management, SQL, relational calculus, normalization, transaction processing, indexing, and NoSQL engines.', NULL),
-(4, 'Basic Electrical Engineering', '978-8121924405', 2, 4, 3, 'Revised Multicolor Ed', 2021, 'TK146.T44', 5, 5, 'Comprehensive textbook covering DC circuits, AC principles, transformers, electromagnetic induction, and three-phase rotating machines.', NULL),
-(5, 'Higher Engineering Mathematics Vol 1', '978-8174091955', 6, 5, 4, '44th Edition', 2020, 'QA300.G74', 8, 7, 'Standard reference text for polytechnic and engineering students covering differential equations, vector calculus, and matrices.', NULL),
-(6, 'Principles of Marketing', '978-0132167123', 8, 6, 2, '17th Edition', 2019, 'HF5415.K67', 3, 3, 'Core framework of contemporary marketing strategy, consumer analysis, brand positioning, and digital commerce principles.', NULL),
-(7, 'University Physics with Modern Physics', '978-0321973610', 7, 7, 2, '14th Edition', 2021, 'QC21.3.Y68', 4, 4, 'In-depth engineering physics covering classical mechanics, thermodynamics, wave optics, electricity, magnetism, and quantum physics.', NULL),
-(8, 'Artificial Intelligence: A Modern Approach', '978-0136042594', 1, 8, 2, '4th Edition', 2022, 'Q335.R87', 4, 4, 'The preeminent textbook in AI detailing heuristic search, machine learning, deep neural networks, logic, and intelligent agents.', NULL),
-(9, 'Computer Networks: Principles and Protocols', '978-0132126953', 1, 9, 2, '5th Edition', 2021, 'TK5105.5.T36', 5, 5, 'Definitive guide on layered network protocols, Ethernet, TCP/IP stack, wireless routing, network security, and socket programming.', NULL)
-ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
-
--- 7. SEED BOOK COPIES
-INSERT INTO `book_copies` (`id`, `book_id`, `barcode`, `copy_number`, `status`, `shelf_location`, `condition_status`) VALUES
--- Book 1 (5 copies)
-(1, 1, 'ITP-CS-00101', 1, 'available', 'Stack CS-101', 'Good'),
-(2, 1, 'ITP-CS-00102', 2, 'available', 'Stack CS-101', 'Good'),
-(3, 1, 'ITP-CS-00103', 3, 'available', 'Stack CS-101', 'Good'),
-(4, 1, 'ITP-CS-00104', 4, 'available', 'Stack CS-101', 'Fair'),
-(5, 1, 'ITP-CS-00105', 5, 'available', 'Stack CS-101', 'New'),
--- Book 2 (4 copies, 1 issued)
-(6, 2, 'ITP-CS-00201', 1, 'issued', 'Stack CS-102', 'Good'),
-(7, 2, 'ITP-CS-00202', 2, 'available', 'Stack CS-102', 'Good'),
-(8, 2, 'ITP-CS-00203', 3, 'available', 'Stack CS-102', 'Good'),
-(9, 2, 'ITP-CS-00204', 4, 'available', 'Stack CS-102', 'New'),
--- Book 3 (6 copies)
-(10, 3, 'ITP-CS-00301', 1, 'available', 'Stack CS-103', 'Good'),
-(11, 3, 'ITP-CS-00302', 2, 'available', 'Stack CS-103', 'Good'),
-(12, 3, 'ITP-CS-00303', 3, 'available', 'Stack CS-103', 'New'),
-(13, 3, 'ITP-CS-00304', 4, 'available', 'Stack CS-103', 'Good'),
-(14, 3, 'ITP-CS-00305', 5, 'available', 'Stack CS-103', 'Good'),
-(15, 3, 'ITP-CS-00306', 6, 'available', 'Stack CS-103', 'Fair'),
--- Book 4 (5 copies)
-(16, 4, 'ITP-EE-00401', 1, 'available', 'Stack EE-201', 'Good'),
-(17, 4, 'ITP-EE-00402', 2, 'available', 'Stack EE-201', 'Good'),
-(18, 4, 'ITP-EE-00403', 3, 'available', 'Stack EE-201', 'Good'),
-(19, 4, 'ITP-EE-00404', 4, 'available', 'Stack EE-201', 'New'),
-(20, 4, 'ITP-EE-00405', 5, 'available', 'Stack EE-201', 'Good'),
--- Book 5 (8 copies, 1 issued/overdue)
-(21, 5, 'ITP-MA-00501', 1, 'issued', 'Stack MA-301', 'Good'),
-(22, 5, 'ITP-MA-00502', 2, 'available', 'Stack MA-301', 'Good'),
-(23, 5, 'ITP-MA-00503', 3, 'available', 'Stack MA-301', 'Good'),
-(24, 5, 'ITP-MA-00504', 4, 'available', 'Stack MA-301', 'Good'),
-(25, 5, 'ITP-MA-00505', 5, 'available', 'Stack MA-301', 'New'),
-(26, 5, 'ITP-MA-00506', 6, 'available', 'Stack MA-301', 'Good'),
-(27, 5, 'ITP-MA-00507', 7, 'available', 'Stack MA-301', 'Fair'),
-(28, 5, 'ITP-MA-00508', 8, 'available', 'Stack MA-301', 'Good'),
--- Book 6 (3 copies)
-(29, 6, 'ITP-HM-00601', 1, 'available', 'Stack HM-401', 'Good'),
-(30, 6, 'ITP-HM-00602', 2, 'available', 'Stack HM-401', 'Good'),
-(31, 6, 'ITP-HM-00603', 3, 'available', 'Stack HM-401', 'New'),
--- Book 7 (4 copies)
-(32, 7, 'ITP-PH-00701', 1, 'available', 'Stack PH-501', 'Good'),
-(33, 7, 'ITP-PH-00702', 2, 'available', 'Stack PH-501', 'Good'),
-(34, 7, 'ITP-PH-00703', 3, 'available', 'Stack PH-501', 'New'),
-(35, 7, 'ITP-PH-00704', 4, 'available', 'Stack PH-501', 'Good'),
--- Book 8 (4 copies)
-(36, 8, 'ITP-CS-00801', 1, 'available', 'Stack CS-104', 'Good'),
-(37, 8, 'ITP-CS-00802', 2, 'available', 'Stack CS-104', 'Good'),
-(38, 8, 'ITP-CS-00803', 3, 'available', 'Stack CS-104', 'Good'),
-(39, 8, 'ITP-CS-00804', 4, 'available', 'Stack CS-104', 'New'),
--- Book 9 (5 copies)
-(40, 9, 'ITP-CS-00901', 1, 'available', 'Stack CS-105', 'Good'),
-(41, 9, 'ITP-CS-00902', 2, 'available', 'Stack CS-105', 'Good'),
-(42, 9, 'ITP-CS-00903', 3, 'available', 'Stack CS-105', 'New'),
-(43, 9, 'ITP-CS-00904', 4, 'available', 'Stack CS-105', 'Good'),
-(44, 9, 'ITP-CS-00905', 5, 'available', 'Stack CS-105', 'Good')
-ON DUPLICATE KEY UPDATE `shelf_location` = VALUES(`shelf_location`);
-
--- 8. SEED LOANS
--- Sarah Jenkins has Book 2 (Operating System Concepts) checked out
-INSERT INTO `loans` (`id`, `book_id`, `copy_id`, `user_id`, `issued_by`, `issue_date`, `due_date`, `return_date`, `returned_to`, `status`, `renewal_count`, `notes`) VALUES
-(1, 2, 6, 3, 2, DATE_SUB(CURRENT_DATE(), INTERVAL 5 DAY), DATE_ADD(CURRENT_DATE(), INTERVAL 9 DAY), NULL, NULL, 'active', 0, 'Issued for Operating Systems Lab Assignment'),
--- David Miller has Book 5 (Engineering Mathematics) overdue
-(2, 5, 21, 4, 2, DATE_SUB(CURRENT_DATE(), INTERVAL 20 DAY), DATE_SUB(CURRENT_DATE(), INTERVAL 6 DAY), NULL, NULL, 'overdue', 0, 'Overdue - automatic reminder sent'),
--- Previous returned loan by Marcus Vance
-(3, 1, 1, 5, 2, DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY), DATE_SUB(CURRENT_DATE(), INTERVAL 16 DAY), DATE_SUB(CURRENT_DATE(), INTERVAL 18 DAY), 2, 'returned', 0, 'Returned in excellent condition')
-ON DUPLICATE KEY UPDATE `status` = VALUES(`status`);
-
--- 9. SEED FINES
--- Fine for loan 2 (6 days overdue at Rs. 2.00/day = Rs. 12.00)
-INSERT INTO `fines` (`id`, `loan_id`, `user_id`, `amount`, `overdue_days`, `status`, `reason`) VALUES
-(1, 2, 4, 12.00, 6, 'unpaid', 'Overdue fine for Higher Engineering Mathematics Vol 1 (6 days overdue)')
-ON DUPLICATE KEY UPDATE `amount` = VALUES(`amount`);
-
--- 10. SEED RESERVATIONS
-INSERT INTO `reservations` (`id`, `book_id`, `user_id`, `reservation_date`, `expiry_date`, `status`) VALUES
-(1, 2, 5, CURRENT_TIMESTAMP(), DATE_ADD(CURRENT_DATE(), INTERVAL 7 DAY), 'pending')
-ON DUPLICATE KEY UPDATE `status` = VALUES(`status`);
-
--- 11. SEED BOOK REQUESTS
-INSERT INTO `book_requests` (`id`, `user_id`, `title`, `author`, `publisher`, `isbn`, `reason`, `status`, `admin_remarks`, `reviewed_by`) VALUES
-(1, 3, 'Clean Architecture: A Craftsman\'s Guide', 'Robert C. Martin', 'Prentice Hall', '978-0134494166', 'Required for Semester 4 Advanced Software Engineering seminar', 'approved', 'Approved by Library Committee. Recommended for next procurement batch.', 2),
-(2, 6, 'VLSI Design Techniques for Analog and Digital Circuits', 'Geiger, Allen, Strader', 'McGraw-Hill', '978-0070232532', 'Essential for ETCE final semester project work', 'pending', NULL, NULL)
-ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
-
--- 12. SEED E_RESOURCES
-INSERT INTO `e_resources` (`id`, `title`, `resource_type`, `category_id`, `author`, `external_url`, `description`, `uploaded_by`) VALUES
-(1, 'IEEE Xplore Digital Library', 'journal', 1, 'IEEE Consortium', 'https://ieeexplore.ieee.org', 'Institutional portal access to over 5M scientific research papers in electrical, computer science, and engineering.', 2),
-(2, 'SpringerLink Research Archive', 'journal', 1, 'Springer Nature', 'https://link.springer.com', 'Comprehensive peer-reviewed articles, eBooks, engineering manuals and computer science lecture notes.', 2),
-(3, 'ACM Digital Library', 'paper', 1, 'Association for Computing Machinery', 'https://dl.acm.org', 'World\'s largest computing educational dataset, conference proceedings, algorithms and AI publications.', 2),
-(4, 'NPTEL Computer Science Course Repository', 'lecture_notes', 1, 'IIT Kharagpur / MHRD', 'https://nptel.ac.in/courses', 'National Programme on Technology Enhanced Learning free high-definition video lectures and study notes.', 2),
-(5, 'WBSCTE Polytechnic Curriculum Syllabus (CST, EE, ETCE)', 'syllabus', 1, 'West Bengal State Council of Technical Education', 'https://webscte.co.in', 'Official diploma semester-wise curriculum syllabus, question banks and laboratory manuals.', 2)
-ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
-
--- 13. SEED NOTICES
-INSERT INTO `notices` (`id`, `title`, `content`, `category`, `is_pinned`, `target_role`, `created_by`) VALUES
-(1, 'New Digital Library Access Protocols & Wi-Fi Configuration', 'All students can now access IEEE Xplore and SpringerLink directly through the campus Wi-Fi without additional proxy logins. For off-campus VPN access, register your institutional student ID with the central library desk.', 'general', 1, 'all', 1),
-(2, 'Upcoming Semester Examination Book Bank Scheme', 'Applications are open for Book Bank allocations for 2nd and 4th semester students. Qualified applicants can collect full-semester textbook sets on Monday from 10:00 AM to 3:00 PM.', 'circulation', 1, 'student', 2),
-(3, 'Library Hours Extension for End-Semester Preparation', 'The Central Reading Hall will remain open until 8:00 PM on all weekdays throughout the upcoming examination period. Silence must be observed at all times.', 'exam', 0, 'all', 2)
-ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
-
--- 14. SEED NOTIFICATIONS
-INSERT INTO `notifications` (`id`, `user_id`, `title`, `message`, `type`, `is_read`, `action_url`) VALUES
-(1, 3, 'Book Due Soon Alert', 'Reminder: "Operating System Concepts" is due in 9 days. You can renew online if no reservations are pending.', 'due_alert', 0, '#tab-student'),
-(2, 4, 'Overdue Book & Fine Notice', 'URGENT: "Higher Engineering Mathematics Vol 1" is 6 days overdue. Accumulated fine is Rs. 12.00. Please return immediately.', 'warning', 0, '#tab-student'),
-(3, 5, 'Book Reservation Queued', 'Your reservation for "Operating System Concepts" is queued. You will be alerted when a copy is checked in.', 'info', 1, '#tab-student'),
-(4, 7, 'Registration Received', 'Your registration is pending approval by the college administrator. You will receive access once verified.', 'approval', 0, '#')
-ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
-
--- 15. SEED SYSTEM SETTINGS
-INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `description`, `updated_by`) VALUES
-(1, 'max_loan_days', '14', 'Maximum standard borrowing duration in days', 1),
-(2, 'daily_fine_rate', '2.00', 'Fine amount in INR per overdue day', 1),
-(3, 'max_books_per_student', '3', 'Maximum simultaneous books a student can borrow', 1),
-(4, 'max_renewals', '1', 'Maximum times a book loan can be renewed', 1),
-(5, 'college_name', 'ITAHAR GOVERNMENT POLYTECHNIC', 'Official College Institution Name', 1),
-(6, 'academic_session', '2026-2027', 'Current active academic session', 1)
+-- 3. SYSTEM SETTINGS
+INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `description`) VALUES
+(1, 'max_loan_days', '14', 'Maximum standard borrowing duration in days'),
+(2, 'max_books_per_student', '3', 'Maximum simultaneous books a student can borrow'),
+(3, 'max_renewals', '1', 'Maximum times a book loan can be renewed'),
+(4, 'college_name', 'ITAHAR GOVERNMENT POLYTECHNIC', 'Official College Institution Name'),
+(5, 'academic_session', '2026-2027', 'Current active academic session')
 ON DUPLICATE KEY UPDATE `setting_value` = VALUES(`setting_value`);
 
--- 16. SEED ACTIVITY LOGS
-INSERT INTO `activity_logs` (`id`, `user_id`, `action`, `entity_type`, `entity_id`, `details`, `ip_address`) VALUES
-(1, 1, 'SYSTEM_INIT', 'SYSTEM', 1, 'Library Management System database initialized with production seed data', '127.0.0.1'),
-(2, 2, 'BOOK_ISSUE', 'LOAN', 1, 'Issued "Operating System Concepts" (Barcode: ITP-CS-00201) to student Sarah Jenkins (CS-2026-012)', '127.0.0.1'),
-(3, 2, 'BOOK_RETURN', 'LOAN', 3, 'Processed return of "Data Structures and Algorithms in C++" from Marcus Vance', '127.0.0.1')
-ON DUPLICATE KEY UPDATE `action` = VALUES(`action`);
+-- 4. AUTHORS (Deduplicated from Diploma Engineering Catalogue)
+INSERT INTO `authors` (`id`, `name`) VALUES
+(1, 'Syllabus-Aligned Diploma Compilation'),
+(2, 'Departmental Academic Compilation'),
+(3, 'Yashavant Kanetkar'),
+(4, 'E. Balagurusamy'),
+(5, 'M. Morris Mano'),
+(6, 'Departmental Practical Compilation'),
+(7, 'Seymour Lipschutz'),
+(8, 'Abraham Silberschatz, Henry F. Korth and S. Sudarshan'),
+(9, 'Herbert Schildt'),
+(10, 'Abraham Silberschatz'),
+(11, 'Ramesh Gaonkar'),
+(12, 'Andrew S. Tanenbaum'),
+(13, 'Ian Sommerville'),
+(14, 'B.L. Theraja'),
+(15, 'V.K. Mehta'),
+(16, 'A.K. Sawhney'),
+(17, 'P.S. Bimbhra'),
+(18, 'C.L. Wadhwa'),
+(19, 'R.S. Sedha'),
+(20, 'Robert L. Boylestad'),
+(21, 'B.P. Lathi'),
+(22, 'D. Roy Choudhury')
+ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);
+
+-- 5. DIPLOMA ENGINEERING BOOK CATALOGUE (82 unique entries)
+-- Note: isbn=NULL, publisher_id=NULL, total_copies=0, available_copies=0, stock_status=catalogue_only
+INSERT INTO `books` (`book_number`, `title`, `isbn`, `category_id`, `author_id`, `publisher_id`, `department`, `semester`, `subject`, `book_category`, `shelf_number`, `stock_status`, `call_number`, `total_copies`, `available_copies`, `description`) VALUES
+('IGP-CST-S1-001', 'Computer Fundamentals', NULL, 1, 1, NULL, 'CST', 'Semester 1', 'Computer Fundamentals', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S1-001', 0, 0, 'Foundational concepts of computer hardware, software, number systems, memory hierarchy, I/O devices, and basic operating environments for Diploma first-semester students.'),
+('IGP-CST-S1-002', 'Computer Fundamentals Study Material & Workbook', NULL, 1, 2, NULL, 'CST', 'Semester 1', 'Computer Fundamentals', 'Study Materials', 'TBD', 'catalogue_only', 'IGP-CST-S1-002', 0, 0, 'Structured diploma study notes covering computer generations, CPU organization, storage devices, and introductory office productivity tools.'),
+('IGP-CST-S2-001', 'Let Us C', NULL, 1, 3, NULL, 'CST', 'Semester 2', 'Programming in C', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S2-001', 0, 0, 'Widely adopted introductory textbook on C programming covering data types, control flow, functions, pointers, arrays, strings, structures, and file handling.'),
+('IGP-CST-S2-002', 'Programming in ANSI C', NULL, 1, 4, NULL, 'CST', 'Semester 2', 'Programming in C', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S2-002', 0, 0, 'Standard ANSI C textbook presenting structured programming methodology, operators, branching, looping, arrays, pointers, and dynamic memory allocation.'),
+('IGP-CST-S2-003', 'Digital Logic and Computer Design', NULL, 1, 5, NULL, 'CST', 'Semester 2', 'Digital Electronics', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S2-003', 0, 0, 'Core digital electronics text covering Boolean algebra, Karnaugh maps, combinational circuits, flip-flops, counters, registers, and memory units.'),
+('IGP-CST-S2-004', 'Programming in C — Laboratory Manual', NULL, 1, 6, NULL, 'CST', 'Semester 2', 'Programming in C', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-CST-S2-004', 0, 0, 'Diploma practical lab exercises covering algorithm flowcharts, C program implementation, pointers, recursion, structures, and file I/O.'),
+('IGP-CST-S2-005', 'Digital Electronics — Laboratory Manual', NULL, 1, 6, NULL, 'CST', 'Semester 2', 'Digital Electronics', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-CST-S2-005', 0, 0, 'Hands-on laboratory manual on logic gate verification, adders, multiplexers, decoders, flip-flops, shift registers, and synchronous counters.'),
+('IGP-CST-S3-001', 'Data Structures', NULL, 1, 7, NULL, 'CST', 'Semester 3', 'Data Structures', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S3-001', 0, 0, 'Classic problem-solving text covering arrays, linked lists, stacks, queues, recursion, trees, graphs, searching, and sorting algorithms.'),
+('IGP-CST-S3-002', 'Data Structures Practical & Laboratory Manual', NULL, 1, 6, NULL, 'CST', 'Semester 3', 'Data Structures', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-CST-S3-002', 0, 0, 'Lab guide for implementing stacks, queues, linked lists, binary search trees, sorting, and graph traversal programs.'),
+('IGP-CST-S3-003', 'Object-Oriented Programming Concepts & Practice', NULL, 1, 1, NULL, 'CST', 'Semester 3', 'Object-Oriented Programming', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S3-003', 0, 0, 'Covers classes, objects, encapsulation, inheritance, polymorphism, abstraction, constructors, templates, and exception handling.'),
+('IGP-CST-S3-004', 'Computer Architecture & Organization', NULL, 1, 1, NULL, 'CST', 'Semester 3', 'Computer Architecture', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S3-004', 0, 0, 'Covers instruction sets, ALU design, control unit organization, pipelining, cache memory, virtual memory, and I/O interfaces.'),
+('IGP-CST-S3-005', 'Data Communication Fundamentals', NULL, 1, 1, NULL, 'CST', 'Semester 3', 'Data Communication', 'Reference Books', 'TBD', 'catalogue_only', 'IGP-CST-S3-005', 0, 0, 'Signal encoding, modulation, multiplexing, transmission media, error detection and correction, switching, and flow control fundamentals.'),
+('IGP-CST-S3-006', 'Object-Oriented Programming — Practical Workbook', NULL, 1, 6, NULL, 'CST', 'Semester 3', 'Object-Oriented Programming', 'Practical Books', 'TBD', 'catalogue_only', 'IGP-CST-S3-006', 0, 0, 'Guided programming assignments implementing OOP principles, operator overloading, inheritance hierarchies, and file streams.'),
+('IGP-CST-S4-001', 'Database System Concepts', NULL, 1, 8, NULL, 'CST', 'Semester 4', 'Database Management Systems', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S4-001', 0, 0, 'Standard textbook on relational database design, ER modeling, SQL, normalization, indexing, transaction management, and concurrency control.'),
+('IGP-CST-S4-002', 'MySQL Practical Handbook & SQL Query Guide', NULL, 1, 6, NULL, 'CST', 'Semester 4', 'MySQL', 'Practical Books', 'TBD', 'catalogue_only', 'IGP-CST-S4-002', 0, 0, 'Applied guide to MySQL DDL/DML/DCL commands, joins, subqueries, views, stored procedures, triggers, indexing, and backup workflows.'),
+('IGP-CST-S4-003', 'Java: The Complete Reference', NULL, 1, 9, NULL, 'CST', 'Semester 4', 'Java Programming', 'Reference Books', 'TBD', 'catalogue_only', 'IGP-CST-S4-003', 0, 0, 'Comprehensive reference on core Java syntax, OOP in Java, packages, interfaces, exception handling, multithreading, collections, and I/O.'),
+('IGP-CST-S4-004', 'Operating System Concepts', NULL, 1, 10, NULL, 'CST', 'Semester 4', 'Operating Systems', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S4-004', 0, 0, 'Core OS concepts including processes, threads, CPU scheduling, synchronization, deadlocks, memory management, virtual memory, and file systems.'),
+('IGP-CST-S4-005', 'Microprocessor Architecture, Programming and Applications', NULL, 1, 11, NULL, 'CST', 'Semester 4', 'Microprocessor & Microcontroller', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S4-005', 0, 0, 'Authoritative textbook on microprocessor architecture, instruction sets, assembly language programming, interrupts, and peripheral interfacing.'),
+('IGP-CST-S4-006', 'DBMS & MySQL — Laboratory Manual', NULL, 1, 6, NULL, 'CST', 'Semester 4', 'Database Management Systems', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-CST-S4-006', 0, 0, 'Laboratory exercises for schema design, normalization, SQL querying, MySQL administration, and database connectivity.'),
+('IGP-CST-S4-007', 'Java Programming — Laboratory Manual', NULL, 1, 6, NULL, 'CST', 'Semester 4', 'Java Programming', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-CST-S4-007', 0, 0, 'Practical exercises covering Java classes, inheritance, packages, multithreading, JDBC basics, and GUI programming.'),
+('IGP-CST-S4-008', 'Operating Systems — Laboratory Manual', NULL, 1, 6, NULL, 'CST', 'Semester 4', 'Operating Systems', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-CST-S4-008', 0, 0, 'Shell scripting, process scheduling simulations, memory allocation exercises, and Linux system administration practicals.'),
+('IGP-CST-S5-001', 'Computer Networks', NULL, 1, 12, NULL, 'CST', 'Semester 5', 'Computer Networks', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S5-001', 0, 0, 'In-depth coverage of OSI and TCP/IP reference models, physical/data link/network/transport/application layers, routing, and network protocols.'),
+('IGP-CST-S5-002', 'Software Engineering', NULL, 1, 13, NULL, 'CST', 'Semester 5', 'Software Engineering', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S5-002', 0, 0, 'Principles of software development life cycle, agile processes, requirements engineering, system modeling, architecture, testing, and maintenance.'),
+('IGP-CST-S5-003', 'Python Programming for Diploma Engineering', NULL, 1, 1, NULL, 'CST', 'Semester 5', 'Python Programming', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S5-003', 0, 0, 'Covers Python syntax, data structures, functions, modules, file handling, OOP in Python, and introductory data processing libraries.'),
+('IGP-CST-S5-004', 'Internet & Web Technology', NULL, 1, 1, NULL, 'CST', 'Semester 5', 'Internet & Web Technology', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S5-004', 0, 0, 'Web architecture, HTTP/HTTPS protocols, client-side scripting, server-side web applications, REST concepts, and deployment fundamentals.'),
+('IGP-CST-S5-005', 'HTML & CSS Practical Web Design Guide', NULL, 1, 6, NULL, 'CST', 'Semester 5', 'HTML & CSS', 'Practical Books', 'TBD', 'catalogue_only', 'IGP-CST-S5-005', 0, 0, 'Hands-on guide to semantic HTML5 markup, CSS3 styling, Flexbox, Grid layout, forms, accessibility, and responsive web design.'),
+('IGP-CST-S5-006', 'Computer Networks & Web Technology — Laboratory Manual', NULL, 1, 6, NULL, 'CST', 'Semester 5', 'Practical and Laboratory Manuals', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-CST-S5-006', 0, 0, 'Cable crimping, IP addressing and subnetting, router/switch basics, HTML/CSS pages, and client-server practical exercises.'),
+('IGP-CST-S6-001', 'Mobile Computing Essentials', NULL, 1, 1, NULL, 'CST', 'Semester 6', 'Mobile Computing', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S6-001', 0, 0, 'Introduction to cellular wireless networks, mobile OS architecture, mobile application development lifecycle, and mobility management.'),
+('IGP-CST-S6-002', 'Internet of Things (IoT) — Architecture & Practicals', NULL, 1, 1, NULL, 'CST', 'Semester 6', 'Internet of Things (IoT)', 'Practical Books', 'TBD', 'catalogue_only', 'IGP-CST-S6-002', 0, 0, 'Covers sensors, actuators, microcontroller boards, MQTT/HTTP IoT protocols, cloud integration, and Diploma mini-project applications.'),
+('IGP-CST-S6-003', 'Fundamentals of Artificial Intelligence', NULL, 1, 1, NULL, 'CST', 'Semester 6', 'Artificial Intelligence', 'Study Materials', 'TBD', 'catalogue_only', 'IGP-CST-S6-003', 0, 0, 'Diploma-level overview of intelligent agents, search strategies, knowledge representation, expert systems, and basic machine learning concepts.'),
+('IGP-CST-S6-004', 'Cyber Security & Information Assurance', NULL, 1, 1, NULL, 'CST', 'Semester 6', 'Cyber Security', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-CST-S6-004', 0, 0, 'Covers threats, vulnerabilities, cryptography fundamentals, authentication, firewalls, network defense, web security, and cyber ethics.'),
+('IGP-CST-S6-005', 'Microprocessor & Microcontroller — Laboratory Manual', NULL, 1, 6, NULL, 'CST', 'Semester 6', 'Microprocessor & Microcontroller', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-CST-S6-005', 0, 0, 'Assembly routines, timer/counter programming, LED/LCD/keypad interfacing, and embedded microcontroller lab experiments.'),
+('IGP-CST-S6-006', 'CST Final Semester Practical & Project Laboratory Manual', NULL, 1, 6, NULL, 'CST', 'Semester 6', 'Practical and Laboratory Manuals', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-CST-S6-006', 0, 0, 'Guidelines, documentation templates, testing checklists, and practical exercises for Diploma CST final-semester projects.'),
+('IGP-EE-S2-001', 'A Textbook of Electrical Technology (Vol. I: Basic Electrical Engineering)', NULL, 2, 14, NULL, 'EE', 'Semester 2', 'Basic Electrical Engineering', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-EE-S2-001', 0, 0, 'Foundational text on DC circuits, network theorems, magnetism, electromagnetism, electrostatics, AC fundamentals, and polyphase circuits.'),
+('IGP-EE-S2-002', 'Basic Electrical Engineering', NULL, 2, 15, NULL, 'EE', 'Semester 2', 'Basic Electrical Engineering', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-EE-S2-002', 0, 0, 'Clear Diploma-level textbook covering electric current, Ohm and Kirchhoff laws, DC/AC circuits, transformers, and electrical safety.'),
+('IGP-EE-S2-003', 'Electrical Workshop Practice Manual', NULL, 2, 6, NULL, 'EE', 'Semester 2', 'Electrical Workshop Practice', 'Practical Books', 'TBD', 'catalogue_only', 'IGP-EE-S2-003', 0, 0, 'Practical training on electrical hand tools, wire jointing, soldering, fuse/MCB assembly, earthing basics, and safety practices.'),
+('IGP-EE-S3-001', 'Principles of Electrical Circuits & Networks', NULL, 2, 15, NULL, 'EE', 'Semester 3', 'Electrical Circuits', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-EE-S3-001', 0, 0, 'Covers mesh/nodal analysis, superposition, Thevenin/Norton theorems, resonance, transient response, and coupled circuits.'),
+('IGP-EE-S3-002', 'A Course in Electrical and Electronic Measurements and Instrumentation', NULL, 2, 16, NULL, 'EE', 'Semester 3', 'Electrical Measurements', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-EE-S3-002', 0, 0, 'Comprehensive textbook on measuring instruments, ammeters, voltmeters, wattmeters, energy meters, AC/DC bridges, CRO, and transducers.'),
+('IGP-EE-S3-003', 'Electrical Installation Standards & Practice', NULL, 2, 1, NULL, 'EE', 'Semester 3', 'Electrical Installation', 'Practical Books', 'TBD', 'catalogue_only', 'IGP-EE-S3-003', 0, 0, 'Practical guidelines for domestic and industrial electrical installations, switchgear selection, earthing systems, and IE safety rules.'),
+('IGP-EE-S3-004', 'Electrical Circuits & Measurements — Laboratory Manual', NULL, 2, 6, NULL, 'EE', 'Semester 3', 'Electrical Laboratory Manuals', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-EE-S3-004', 0, 0, 'Experiments verifying network theorems, power measurement with wattmeters, calibration of meters, and bridge resistance measurement.'),
+('IGP-EE-S4-001', 'Electrical Machinery', NULL, 2, 17, NULL, 'EE', 'Semester 4', 'Electrical Machines', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-EE-S4-001', 0, 0, 'Authoritative textbook covering transformers, DC generators and motors, synchronous machines, induction motors, and fractional-kW motors.'),
+('IGP-EE-S4-002', 'A Textbook of Electrical Technology (Vol. II: AC & DC Machines)', NULL, 2, 14, NULL, 'EE', 'Semester 4', 'Electrical Machines', 'Reference Books', 'TBD', 'catalogue_only', 'IGP-EE-S4-002', 0, 0, 'Detailed reference on rotating electrical machines, construction, performance characteristics, testing, and speed control methods.'),
+('IGP-EE-S4-003', 'Electrical Wiring & Domestic Circuit Guide', NULL, 2, 6, NULL, 'EE', 'Semester 4', 'Electrical Wiring', 'Practical Books', 'TBD', 'catalogue_only', 'IGP-EE-S4-003', 0, 0, 'Covers conduit/casing wiring layouts, staircase and godown wiring, distribution boards, circuit breakers, and testing procedures.'),
+('IGP-EE-S4-004', 'Generation of Electrical Power', NULL, 2, 15, NULL, 'EE', 'Semester 4', 'Power Generation', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-EE-S4-004', 0, 0, 'Covers thermal, hydroelectric, nuclear, diesel, and gas power stations, load curves, tariff structures, and plant economics.'),
+('IGP-EE-S4-005', 'Electrical Machines — Laboratory Manual', NULL, 2, 6, NULL, 'EE', 'Semester 4', 'Electrical Laboratory Manuals', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-EE-S4-005', 0, 0, 'Open-circuit/short-circuit transformer tests, DC motor characteristics, induction motor starters, and load testing procedures.'),
+('IGP-EE-S5-001', 'Principles of Power System', NULL, 2, 15, NULL, 'EE', 'Semester 5', 'Power Transmission and Distribution', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-EE-S5-001', 0, 0, 'Covers overhead lines, insulators, mechanical design, underground cables, AC/DC distribution systems, substations, and protection.'),
+('IGP-EE-S5-002', 'Electrical Power Systems', NULL, 2, 18, NULL, 'EE', 'Semester 5', 'Power Systems', 'Reference Books', 'TBD', 'catalogue_only', 'IGP-EE-S5-002', 0, 0, 'Comprehensive reference on power system analysis, transmission line parameters, load flow, symmetrical faults, stability, and protection.'),
+('IGP-EE-S5-003', 'Electrical Estimation and Costing', NULL, 2, 1, NULL, 'EE', 'Semester 5', 'Electrical Estimation and Costing', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-EE-S5-003', 0, 0, 'Covers estimation of domestic/commercial/industrial wiring, material schedules, overhead line costing, tender preparation, and labor calculation.'),
+('IGP-EE-S5-004', 'Power Systems & Protection — Laboratory Manual', NULL, 2, 6, NULL, 'EE', 'Semester 5', 'Electrical Laboratory Manuals', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-EE-S5-004', 0, 0, 'Practical exercises on relays, circuit breakers, earth resistance testing, insulation testing, and substation equipment inspection.'),
+('IGP-EE-S6-001', 'Control Systems Engineering Fundamentals', NULL, 2, 1, NULL, 'EE', 'Semester 6', 'Control Systems', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-EE-S6-001', 0, 0, 'Open-loop and closed-loop systems, transfer functions, block diagram reduction, time-domain response, stability analysis, and PID controllers.'),
+('IGP-EE-S6-002', 'Renewable Energy Sources & Systems', NULL, 2, 1, NULL, 'EE', 'Semester 6', 'Renewable Energy', 'Study Materials', 'TBD', 'catalogue_only', 'IGP-EE-S6-002', 0, 0, 'Solar photovoltaics, wind energy conversion, biomass, small hydro, battery storage systems, and grid integration basics.'),
+('IGP-ETCE-S2-001', 'A Textbook of Applied Electronics', NULL, 3, 19, NULL, 'ETCE', 'Semester 2', 'Basic Electronics', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-ETCE-S2-001', 0, 0, 'Covers semiconductor physics, PN junction diodes, rectifiers, clippers/clampers, Zener diodes, BJTs, FETs, and biasing fundamentals.'),
+('IGP-ETCE-S2-002', 'Electronics Workshop Practice Manual', NULL, 3, 6, NULL, 'ETCE', 'Semester 2', 'Electronics Workshop Practice', 'Practical Books', 'TBD', 'catalogue_only', 'IGP-ETCE-S2-002', 0, 0, 'Component identification, resistor color coding, PCB soldering/desoldering, breadboard prototyping, and multimeter testing.'),
+('IGP-ETCE-S3-001', 'Electronic Devices and Circuit Theory', NULL, 3, 20, NULL, 'ETCE', 'Semester 3', 'Electronic Devices and Circuits', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-ETCE-S3-001', 0, 0, 'Comprehensive Diploma/engineering text on diodes, BJT/JFET/MOSFET modeling, small-signal amplifiers, frequency response, and op-amps.'),
+('IGP-ETCE-S3-002', 'Analog Electronics Circuits & Applications', NULL, 3, 20, NULL, 'ETCE', 'Semester 3', 'Analog Electronics', 'Reference Books', 'TBD', 'catalogue_only', 'IGP-ETCE-S3-002', 0, 0, 'Multistage amplifiers, feedback topologies, power amplifiers, sinusoidal oscillators, tuned amplifiers, and regulated power supplies.'),
+('IGP-ETCE-S3-003', 'Digital Electronics (ETCE Edition)', NULL, 3, 5, NULL, 'ETCE', 'Semester 3', 'Digital Electronics', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-ETCE-S3-003', 0, 0, 'Boolean logic, logic families (TTL/CMOS), combinational and sequential logic design, registers, counters, and ADC/DAC fundamentals.'),
+('IGP-ETCE-S3-004', 'Electronic Measurements & Instrumentation', NULL, 3, 16, NULL, 'ETCE', 'Semester 3', 'Electronic Measurements', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-ETCE-S3-004', 0, 0, 'Analog/digital multimeters, oscilloscopes, signal generators, frequency counters, spectrum analyzers, and sensor signal conditioning.'),
+('IGP-ETCE-S3-005', 'Analog & Digital Electronics — Laboratory Manual', NULL, 3, 6, NULL, 'ETCE', 'Semester 3', 'Electronics Laboratory Manuals', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-ETCE-S3-005', 0, 0, 'Diode/transistor V-I characteristics, CE amplifier gain, oscillator circuits, logic gates, and sequential counter lab experiments.'),
+('IGP-ETCE-S4-001', 'Modern Digital and Analog Communication Systems', NULL, 3, 21, NULL, 'ETCE', 'Semester 4', 'Communication Systems', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-ETCE-S4-001', 0, 0, 'Authoritative textbook covering signals and systems, Fourier analysis, amplitude and angle modulation, sampling, PCM, and noise analysis.'),
+('IGP-ETCE-S4-002', 'Analog Communication Systems & Techniques', NULL, 3, 21, NULL, 'ETCE', 'Semester 4', 'Analog Communication', 'Reference Books', 'TBD', 'catalogue_only', 'IGP-ETCE-S4-002', 0, 0, 'AM, DSB-SC, SSB, VSB, FM, and PM modulation/demodulation, superheterodyne receivers, and signal-to-noise performance.'),
+('IGP-ETCE-S4-003', 'Linear Integrated Circuits', NULL, 3, 22, NULL, 'ETCE', 'Semester 4', 'Linear Integrated Circuits', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-ETCE-S4-003', 0, 0, 'Covers Op-Amp IC 741 characteristics, inverting/non-inverting amplifiers, active filters, comparators, IC 555 timer, PLL, and voltage regulators.'),
+('IGP-ETCE-S4-004', 'Microprocessors & Assembly Interfacing', NULL, 3, 11, NULL, 'ETCE', 'Semester 4', 'Microprocessors', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-ETCE-S4-004', 0, 0, 'Detailed architecture, timing diagrams, instruction set, memory/IO interfacing, and programmable peripheral chips for telecommunication systems.'),
+('IGP-ETCE-S4-005', 'Linear IC & Analog Communication — Laboratory Manual', NULL, 3, 6, NULL, 'ETCE', 'Semester 4', 'Electronics Laboratory Manuals', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-ETCE-S4-005', 0, 0, 'Practical experiments with Op-Amp circuits, IC 555 astable/monostable timers, active filters, AM/FM modulation and demodulation.'),
+('IGP-ETCE-S5-001', 'Digital Communication Principles', NULL, 3, 21, NULL, 'ETCE', 'Semester 5', 'Digital Communication', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-ETCE-S5-001', 0, 0, 'Covers PCM, delta modulation, ASK/FSK/PSK/QAM digital modulation, multiplexing, line coding, information theory, and error-control coding.'),
+('IGP-ETCE-S5-002', 'Microcontrollers & Embedded Applications', NULL, 3, 1, NULL, 'ETCE', 'Semester 5', 'Microcontrollers', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-ETCE-S5-002', 0, 0, 'Microcontroller architecture, registers, interrupts, timers, serial communication (UART/SPI/I2C), and sensor interfacing.'),
+('IGP-ETCE-S5-003', 'Television & Video Engineering', NULL, 3, 1, NULL, 'ETCE', 'Semester 5', 'Television Engineering', 'Study Materials', 'TBD', 'catalogue_only', 'IGP-ETCE-S5-003', 0, 0, 'Covers video scanning principles, composite video signals, color television fundamentals, LED/LCD display systems, and digital broadcasting.'),
+('IGP-ETCE-S5-004', 'Computer Networks for Telecommunication', NULL, 3, 12, NULL, 'ETCE', 'Semester 5', 'Computer Networks', 'Reference Books', 'TBD', 'catalogue_only', 'IGP-ETCE-S5-004', 0, 0, 'Layered networking protocols, LAN/WAN technologies, packet switching, TCP/IP suite, optical backbones, and wireless LAN basics.'),
+('IGP-ETCE-S6-001', 'Wireless & Mobile Communication Systems', NULL, 3, 1, NULL, 'ETCE', 'Semester 6', 'Wireless Communication', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-ETCE-S6-001', 0, 0, 'Covers cellular concepts, frequency reuse, propagation models, GSM/CDMA/LTE/5G overview, antenna systems, and satellite link basics.'),
+('IGP-ETCE-S6-002', 'Advanced ETCE & Digital Communication — Laboratory Manual', NULL, 3, 6, NULL, 'ETCE', 'Semester 6', 'Electronics Laboratory Manuals', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-ETCE-S6-002', 0, 0, 'Practical exercises on PCM/PAM/PWM modulation, ASK/FSK/PSK kits, microcontroller interfacing, and RF/antenna measurement basics.'),
+('IGP-COM-S1-001', 'Engineering Mathematics — I', NULL, 4, 1, NULL, 'COMMON', 'Semester 1', 'Engineering Mathematics', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-COM-S1-001', 0, 0, 'Covers algebra, trigonometry, matrices, determinants, complex numbers, and differential calculus foundations for Diploma engineering.'),
+('IGP-COM-S1-002', 'Engineering Physics', NULL, 4, 1, NULL, 'COMMON', 'Semester 1', 'Engineering Physics', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-COM-S1-002', 0, 0, 'Units and dimensions, kinematics, rotational motion, properties of matter, heat, optics, waves, and introductory semiconductor physics.'),
+('IGP-COM-S1-003', 'Engineering Chemistry', NULL, 4, 1, NULL, 'COMMON', 'Semester 1', 'Engineering Chemistry', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-COM-S1-003', 0, 0, 'Atomic structure, chemical bonding, water treatment, electrochemistry, corrosion, engineering materials, fuels, and lubricants.'),
+('IGP-COM-S1-004', 'Communication Skills in English', NULL, 4, 1, NULL, 'COMMON', 'Semester 1', 'Communication Skills in English', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-COM-S1-004', 0, 0, 'Functional grammar, reading comprehension, technical vocabulary, paragraph/letter writing, and oral presentation fundamentals.'),
+('IGP-COM-S1-005', 'Engineering Drawing & Graphics', NULL, 4, 1, NULL, 'COMMON', 'Semester 1', 'Engineering Drawing', 'Practical Books', 'TBD', 'catalogue_only', 'IGP-COM-S1-005', 0, 0, 'Drawing instruments, lettering, scales, conic sections, orthographic projections, isometric views, and sectional drawings.'),
+('IGP-COM-S1-006', 'Workshop Technology & Practice', NULL, 4, 6, NULL, 'COMMON', 'Semester 1', 'Workshop Technology', 'Practical Books', 'TBD', 'catalogue_only', 'IGP-COM-S1-006', 0, 0, 'Covers carpentry, fitting, sheet metal, smithy, welding, foundry, basic machining operations, and industrial workshop safety.'),
+('IGP-COM-S1-007', 'Engineering Physics & Chemistry — Laboratory Manual', NULL, 4, 6, NULL, 'COMMON', 'Semester 1', 'Engineering Physics', 'Laboratory Manuals', 'TBD', 'catalogue_only', 'IGP-COM-S1-007', 0, 0, 'Vernier calipers, screw gauge, optics experiments, volumetric titration, pH/hardness testing, and error analysis lab sheets.'),
+('IGP-COM-S2-001', 'Applied Mathematics — II', NULL, 4, 1, NULL, 'COMMON', 'Semester 2', 'Applied Mathematics', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-COM-S2-001', 0, 0, 'Integral calculus, ordinary differential equations, coordinate geometry, vector algebra, probability, and basic statistics.'),
+('IGP-COM-S2-002', 'Engineering Mechanics', NULL, 4, 1, NULL, 'COMMON', 'Semester 2', 'Engineering Mechanics', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-COM-S2-002', 0, 0, 'Force systems, equilibrium, friction, centroid, moment of inertia, simple lifting machines, kinematics, and work-energy principles.'),
+('IGP-COM-S2-003', 'Engineering Science Foundations', NULL, 4, 1, NULL, 'COMMON', 'Semester 2', 'Engineering Science', 'Study Materials', 'TBD', 'catalogue_only', 'IGP-COM-S2-003', 0, 0, 'Interdisciplinary science principles linking mechanics, thermodynamics, material behavior, electricity, and applied measurement.'),
+('IGP-COM-S2-004', 'Environmental Studies', NULL, 4, 1, NULL, 'COMMON', 'Semester 2', 'Environmental Studies', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-COM-S2-004', 0, 0, 'Ecosystems, natural resources, biodiversity, environmental pollution, solid waste management, climate change, and sustainable development.'),
+('IGP-COM-S2-005', 'Professional Communication & Soft Skills', NULL, 4, 1, NULL, 'COMMON', 'Semester 2', 'Professional Communication', 'Reference Books', 'TBD', 'catalogue_only', 'IGP-COM-S2-005', 0, 0, 'Technical report writing, resume preparation, group discussions, interview etiquette, email drafting, and workplace communication.'),
+('IGP-COM-S6-001', 'Entrepreneurship Development & Management', NULL, 4, 1, NULL, 'COMMON', 'Semester 6', 'Entrepreneurship Development', 'Textbooks', 'TBD', 'catalogue_only', 'IGP-COM-S6-001', 0, 0, 'Small-scale enterprise planning, project reports, MSME support schemes, industrial finance, marketing basics, and engineering ethics.')
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`), `semester` = VALUES(`semester`), `subject` = VALUES(`subject`), `book_category` = VALUES(`book_category`);
 
 SET FOREIGN_KEY_CHECKS = 1;

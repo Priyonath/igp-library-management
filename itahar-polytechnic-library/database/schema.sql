@@ -89,16 +89,23 @@ CREATE TABLE `publishers` (
 DROP TABLE IF EXISTS `books`;
 CREATE TABLE `books` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `book_number` VARCHAR(50) NULL UNIQUE,
   `title` VARCHAR(255) NOT NULL,
-  `isbn` VARCHAR(30) NOT NULL UNIQUE,
+  `isbn` VARCHAR(30) NULL UNIQUE,
   `category_id` INT NOT NULL,
   `author_id` INT NOT NULL,
   `publisher_id` INT NULL,
+  `department` VARCHAR(50) NULL,
+  `semester` VARCHAR(20) NULL,
+  `subject` VARCHAR(150) NULL,
+  `book_category` VARCHAR(50) NULL,
+  `shelf_number` VARCHAR(50) NULL,
+  `stock_status` ENUM('catalogue_only', 'verified') NOT NULL DEFAULT 'catalogue_only',
   `edition` VARCHAR(50) NULL,
   `publication_year` INT NULL,
   `call_number` VARCHAR(50) NULL,
-  `total_copies` INT NOT NULL DEFAULT 1,
-  `available_copies` INT NOT NULL DEFAULT 1,
+  `total_copies` INT NOT NULL DEFAULT 0,
+  `available_copies` INT NOT NULL DEFAULT 0,
   `description` TEXT NULL,
   `cover_url` VARCHAR(255) NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -106,10 +113,14 @@ CREATE TABLE `books` (
   CONSTRAINT `fk_books_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_books_author` FOREIGN KEY (`author_id`) REFERENCES `authors` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_books_publisher` FOREIGN KEY (`publisher_id`) REFERENCES `publishers` (`id`) ON DELETE SET NULL,
+  INDEX `idx_books_number` (`book_number`),
   INDEX `idx_books_isbn` (`isbn`),
   INDEX `idx_books_title` (`title`),
   INDEX `idx_books_category` (`category_id`),
-  INDEX `idx_books_author` (`author_id`)
+  INDEX `idx_books_author` (`author_id`),
+  INDEX `idx_books_department` (`department`),
+  INDEX `idx_books_semester` (`semester`),
+  INDEX `idx_books_book_category` (`book_category`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -253,18 +264,25 @@ DROP TABLE IF EXISTS `e_resources`;
 CREATE TABLE `e_resources` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `title` VARCHAR(255) NOT NULL,
-  `resource_type` ENUM('ebook', 'journal', 'paper', 'syllabus', 'lecture_notes') NOT NULL DEFAULT 'ebook',
+  `resource_type` VARCHAR(50) NOT NULL DEFAULT 'ebooks',
   `category_id` INT NOT NULL,
+  `department` VARCHAR(50) NULL DEFAULT 'ALL',
+  `semester` VARCHAR(20) NULL DEFAULT 'All',
+  `subject` VARCHAR(150) NULL,
   `author` VARCHAR(150) NULL,
-  `external_url` VARCHAR(500) NOT NULL,
+  `external_url` VARCHAR(500) NULL,
   `file_path` VARCHAR(255) NULL,
+  `file_name` VARCHAR(255) NULL,
+  `file_size` INT NULL,
   `description` TEXT NULL,
   `uploaded_by` INT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT `fk_eresources_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_eresources_uploaded_by` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   INDEX `idx_eresources_category` (`category_id`),
-  INDEX `idx_eresources_type` (`resource_type`)
+  INDEX `idx_eresources_type` (`resource_type`),
+  INDEX `idx_eresources_department` (`department`),
+  INDEX `idx_eresources_semester` (`semester`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -335,6 +353,35 @@ CREATE TABLE `system_settings` (
   `updated_by` INT NULL,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX `idx_settings_key` (`setting_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 18. MANUAL_ISSUE_FORMS TABLE (Printed Book Issue Form Records)
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS `manual_issue_forms`;
+CREATE TABLE `manual_issue_forms` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT NULL,
+  `book_id` INT NULL,
+  `student_name` VARCHAR(150) NOT NULL,
+  `roll_number` VARCHAR(60) NOT NULL,
+  `department` VARCHAR(100) NOT NULL,
+  `semester` VARCHAR(20) NOT NULL,
+  `book_number` VARCHAR(50) NOT NULL,
+  `book_title` VARCHAR(255) NOT NULL,
+  `issue_date` DATE NOT NULL,
+  `return_date` DATE NULL,
+  `status` ENUM('submitted', 'issued', 'returned', 'rejected') NOT NULL DEFAULT 'submitted',
+  `librarian_remarks` VARCHAR(255) NULL,
+  `processed_by` INT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_manual_forms_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_manual_forms_book` FOREIGN KEY (`book_id`) REFERENCES `books` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_manual_forms_staff` FOREIGN KEY (`processed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  INDEX `idx_manual_forms_roll` (`roll_number`),
+  INDEX `idx_manual_forms_book_num` (`book_number`),
+  INDEX `idx_manual_forms_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

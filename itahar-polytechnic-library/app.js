@@ -275,7 +275,7 @@ function updateAuthUI() {
       <button onclick="openAuthModal('login'); playSound('open');" class="px-4 py-2 rounded-2xl glass-card text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white hover:border-emerald-500/50 transition-all">
         <i class="fa-solid fa-user-graduate mr-1.5 text-emerald-400"></i> Student Login
       </button>
-      <button onclick="openAuthModal('staff'); playSound('open');" class="relative group overflow-hidden px-4 py-2 rounded-2xl font-bold text-xs uppercase tracking-wider text-slate-950 transition-all hover:scale-105 active:scale-95 shadow-xl shadow-cyan-500/20">
+      <button onclick="openAuthModal('login'); playSound('open');" class="relative group overflow-hidden px-4 py-2 rounded-2xl font-bold text-xs uppercase tracking-wider text-slate-950 transition-all hover:scale-105 active:scale-95 shadow-xl shadow-cyan-500/20">
         <span class="absolute inset-0 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 group-hover:brightness-110 transition-all"></span>
         <span class="relative z-10 flex items-center space-x-1.5">
           <i class="fa-solid fa-user-shield text-xs"></i>
@@ -349,11 +349,7 @@ function openAuthModal(mode = 'login') {
     content.classList.add('scale-100');
   }, 10);
 
-  if (mode === 'staff') {
-    switchAuthTab('demo');
-  } else {
-    switchAuthTab('login');
-  }
+  switchAuthTab(mode === 'register' ? 'register' : 'login');
 }
 
 function closeAuthModal() {
@@ -370,29 +366,22 @@ function closeAuthModal() {
 function switchAuthTab(tab) {
   const loginForm = document.getElementById('loginForm');
   const regForm = document.getElementById('registerForm');
-  const demoBox = document.getElementById('demoAuthBox');
   const tabLogin = document.getElementById('authTab-login');
   const tabReg = document.getElementById('authTab-register');
-  const tabDemo = document.getElementById('authTab-demo');
 
-  const tabs = [tabLogin, tabReg, tabDemo];
-  tabs.forEach(t => {
-    t.className = 'py-2.5 rounded-xl text-slate-400 hover:text-white transition-all';
+  [tabLogin, tabReg].forEach(t => {
+    if (t) t.className = 'py-2.5 rounded-xl text-slate-400 hover:text-white transition-all';
   });
 
   loginForm.classList.add('hidden');
   regForm.classList.add('hidden');
-  demoBox.classList.add('hidden');
 
-  if (tab === 'login') {
-    loginForm.classList.remove('hidden');
-    tabLogin.className = 'py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black transition-all';
-  } else if (tab === 'register') {
+  if (tab === 'register') {
     regForm.classList.remove('hidden');
-    tabReg.className = 'py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black transition-all';
-  } else if (tab === 'demo') {
-    demoBox.classList.remove('hidden');
-    tabDemo.className = 'py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black transition-all';
+    if (tabReg) tabReg.className = 'py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black transition-all';
+  } else {
+    loginForm.classList.remove('hidden');
+    if (tabLogin) tabLogin.className = 'py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black transition-all';
   }
 }
 
@@ -421,34 +410,6 @@ async function handleLoginSubmit(e) {
     else switchTab('student');
   } catch (err) {
     playSound('close');
-    showToast(err.message, 'error');
-  }
-}
-
-async function fillDemoAndLogin(login, password) {
-  document.getElementById('loginId').value = login;
-  document.getElementById('loginPassword').value = password;
-  switchAuthTab('login');
-  
-  try {
-    const data = await apiRequest('/api/auth/login', 'POST', { login, password });
-    currentToken = data.token;
-    currentUser = data.user;
-    localStorage.setItem('itp_token', currentToken);
-    localStorage.setItem('itp_user', JSON.stringify(currentUser));
-
-    closeAuthModal();
-    playSound('success');
-    showToast(`Logged in as ${currentUser.name} (${currentUser.role})`, 'success');
-    updateAuthUI();
-    fetchBooks();
-    fetchLiveStats();
-    fetchNotifications();
-
-    if (currentUser.role === 'admin') switchTab('admin');
-    else if (currentUser.role === 'librarian') switchTab('librarian');
-    else switchTab('student');
-  } catch (err) {
     showToast(err.message, 'error');
   }
 }
@@ -492,12 +453,16 @@ function logout(notify = true) {
 // -----------------------------------------------------------------------------
 async function fetchBooks() {
   const query = document.getElementById('searchInput') ? document.getElementById('searchInput').value.trim() : '';
-  const category = document.getElementById('categoryFilter') ? document.getElementById('categoryFilter').value : 'all';
+  const department = document.getElementById('categoryFilter') ? document.getElementById('categoryFilter').value : 'all';
+  const semester = document.getElementById('semesterFilter') ? document.getElementById('semesterFilter').value : 'all';
+  const bookCategory = document.getElementById('bookCategoryFilter') ? document.getElementById('bookCategoryFilter').value : 'all';
   const availability = document.getElementById('availabilityFilter') ? document.getElementById('availabilityFilter').value : 'all';
 
-  let url = `/api/books?limit=100`;
+  let url = `/api/books?limit=250`;
   if (query) url += `&search=${encodeURIComponent(query)}`;
-  if (category && category !== 'all') url += `&category=${encodeURIComponent(category)}`;
+  if (department && department !== 'all') url += `&department=${encodeURIComponent(department)}`;
+  if (semester && semester !== 'all') url += `&semester=${encodeURIComponent(semester)}`;
+  if (bookCategory && bookCategory !== 'all') url += `&book_category=${encodeURIComponent(bookCategory)}`;
   if (availability && availability !== 'all') url += `&status=${encodeURIComponent(availability)}`;
 
   try {
@@ -514,6 +479,15 @@ function handleSearch() {
   fetchBooks();
 }
 
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function renderBooks(list) {
   const grid = document.getElementById('booksGrid');
   const countEl = document.getElementById('showingCount');
@@ -525,45 +499,48 @@ function renderBooks(list) {
   if (list.length === 0) {
     grid.innerHTML = `
       <div class="col-span-full py-20 text-center glass-card rounded-3xl border border-slate-800">
-        <i class="fa-solid fa-ghost text-5xl text-emerald-400 mb-4 animate-bounce"></i>
-        <h4 class="font-extrabold text-xl">No Holdings Match Query</h4>
-        <p class="text-xs text-slate-400 mt-2">Try adjusting your search terms or filter category settings.</p>
+        <i class="fa-solid fa-book-open text-5xl text-emerald-400 mb-4"></i>
+        <h4 class="font-extrabold text-xl">No Books Match Your Filters</h4>
+        <p class="text-xs text-slate-400 mt-2">Try adjusting your Book Number, Department, Semester, or Category filter.</p>
       </div>
     `;
     return;
   }
 
-  list.forEach((book, idx) => {
-    const isAvailable = book.available_copies > 0;
+  list.forEach((book) => {
+    const isVerified = book.stock_status === 'verified';
+    const isAvailable = isVerified && book.available_copies > 0;
     const card = document.createElement('div');
-    
+    const bookNo = book.book_number || `IGP-${book.id}`;
+
     card.className = 'glass-card p-6 rounded-3xl flex flex-col justify-between shadow-xl relative overflow-hidden group hover:border-emerald-500/50 transition-all duration-300';
     card.setAttribute('data-tilt', '');
-    card.setAttribute('data-tilt-max', '10');
+    card.setAttribute('data-tilt-max', '8');
     card.setAttribute('data-tilt-speed', '400');
 
-    // Active loan snippet if issued
-    let loanSnippet = '';
-    if (book.active_loans && book.active_loans.length > 0) {
-      const active = book.active_loans[0];
-      loanSnippet = `
-        <div class="mb-4 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-[10px] font-medium text-amber-400 truncate">
-          <i class="fa-solid fa-user-clock mr-1"></i> Loan: ${active.student_roll || active.student_name} (Due: ${active.due_date})
-        </div>
-      `;
-    }
+    // Stock badge clearly distinguishing catalogue record vs physically verified stock
+    const stockBadge = isVerified
+      ? `<span class="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider ${isAvailable ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shimmer-badge' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'}">
+           ${isAvailable ? `Verified: ${book.available_copies}/${book.total_copies}` : 'Verified: Issued'}
+         </span>`
+      : `<span class="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-800/80 text-slate-300 border border-slate-700">
+           Catalogue Record
+         </span>`;
 
-    // Role-specific action buttons
+    // Role-specific action buttons (Manual college procedure: NO automatic online issue/reservation)
     let actionButtons = '';
     const isStaff = currentUser && ['admin', 'librarian'].includes(currentUser.role);
 
     if (isStaff) {
       actionButtons = `
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="openIssueModalWithBook(${book.id}); playSound('open');" class="py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-xs uppercase tracking-wider hover:scale-[1.02] active:scale-95 transition-all">
-            Issue
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="openEditBookModal(${book.id}); playSound('open');" class="py-2 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 font-bold text-[10px] uppercase tracking-wider transition-all">
+            Edit
           </button>
-          <button onclick="handleDeleteBook(${book.id}); playSound('close');" class="py-2.5 rounded-xl bg-pink-500/10 text-pink-400 border border-pink-500/30 hover:bg-pink-500/20 font-bold text-xs uppercase tracking-wider transition-all">
+          <button onclick="openIssueFormModal(${book.id}); playSound('open');" class="py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 font-bold text-[10px] uppercase tracking-wider transition-all">
+            Form
+          </button>
+          <button onclick="handleDeleteBook(${book.id}); playSound('close');" class="py-2 rounded-xl bg-pink-500/10 text-pink-400 border border-pink-500/30 hover:bg-pink-500/20 font-bold text-[10px] uppercase tracking-wider transition-all">
             Delete
           </button>
         </div>
@@ -571,44 +548,42 @@ function renderBooks(list) {
     } else {
       actionButtons = `
         <div class="flex items-center space-x-2">
-          <button onclick="viewBookDetails(${book.id}); playSound('click');" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold text-xs uppercase tracking-wider transition-all">
+          <button onclick="viewBookDetails(${book.id}); playSound('click');" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold text-[11px] uppercase tracking-wider transition-all">
             Details
           </button>
-          ${isAvailable ? `
-            <button onclick="handleStudentBorrowOrReserve(${book.id}, 'borrow'); playSound('open');" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/20 hover:scale-[1.03] active:scale-95 transition-all">
-              Borrow
-            </button>
-          ` : `
-            <button onclick="handleStudentBorrowOrReserve(${book.id}, 'reserve'); playSound('open');" class="flex-1 py-2.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30 font-bold text-xs uppercase tracking-wider transition-all">
-              Reserve
-            </button>
-          `}
+          <button onclick="openIssueFormModal(${book.id}); playSound('open');" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-[11px] uppercase tracking-wider shadow-lg shadow-emerald-500/20 hover:scale-[1.02] active:scale-95 transition-all">
+            Issue Form
+          </button>
         </div>
       `;
     }
 
     card.innerHTML = `
       <div>
-        <div class="flex items-center justify-between mb-4">
-          <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${isAvailable ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shimmer-badge' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'}">
-            ${isAvailable ? `• ${book.available_copies}/${book.total_copies} On Shelf` : '• Checked Out'}
-          </span>
-          <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest">ISBN: ${book.isbn.slice(-6)}</span>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          ${stockBadge}
+          <span class="text-[10px] font-mono font-bold text-cyan-400 truncate" title="Unique Book Number">${escapeHtml(bookNo)}</span>
         </div>
 
-        <h4 class="font-extrabold text-lg text-slate-100 group-hover:text-emerald-300 transition-colors line-clamp-2 leading-snug mb-1">${book.title}</h4>
-        <p class="text-xs font-semibold text-slate-400 mb-3">By ${book.author_name}</p>
+        <h4 class="font-extrabold text-base text-slate-100 group-hover:text-emerald-300 transition-colors line-clamp-2 leading-snug mb-1">${escapeHtml(book.title)}</h4>
+        <p class="text-xs font-semibold text-slate-400 mb-3">${escapeHtml(book.author_name)}</p>
 
-        <div class="flex flex-wrap items-center gap-1.5 mb-6">
-          <span class="px-2.5 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wider bg-slate-900 text-slate-300 border border-slate-800">
-            ${book.category_name}
+        <div class="flex flex-wrap items-center gap-1.5 mb-4">
+          <span class="px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-wider bg-slate-900 text-emerald-300 border border-slate-800">
+            ${escapeHtml(book.department || book.category_code || book.category_name)}
           </span>
-          ${book.call_number ? `<span class="px-2 py-0.5 rounded-lg text-[9px] font-mono bg-slate-900/60 text-slate-400 border border-slate-800/80">${book.call_number}</span>` : ''}
+          ${book.semester ? `<span class="px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase bg-slate-900 text-purple-300 border border-slate-800">${escapeHtml(book.semester)}</span>` : ''}
+          ${book.book_category ? `<span class="px-2 py-0.5 rounded-lg text-[9px] font-bold bg-slate-900/80 text-slate-300 border border-slate-800">${escapeHtml(book.book_category)}</span>` : ''}
         </div>
+
+        ${book.subject ? `<p class="text-[10px] text-slate-400 mb-4 truncate"><i class="fa-solid fa-tag mr-1 text-slate-500"></i>${escapeHtml(book.subject)}</p>` : ''}
       </div>
 
-      <div>
-        ${loanSnippet}
+      <div class="pt-3 border-t border-slate-800/70">
+        <div class="flex items-center justify-between text-[10px] text-slate-500 mb-3">
+          <span>Shelf: <strong class="text-slate-300">${escapeHtml(book.shelf_number || 'TBD')}</strong></span>
+          <span>${book.isbn ? `ISBN: ${escapeHtml(book.isbn)}` : 'ISBN: Pending'}</span>
+        </div>
         ${actionButtons}
       </div>
     `;
@@ -625,11 +600,11 @@ function populateBookSelectOptions(list) {
   const sel = document.getElementById('libIssueBookSelect');
   if (!sel) return;
 
-  sel.innerHTML = '<option value="">Select an Available Book...</option>';
-  list.filter(b => b.available_copies > 0).forEach(b => {
+  sel.innerHTML = '<option value="">Select a Book...</option>';
+  list.filter(b => b.stock_status === 'verified' && b.available_copies > 0).forEach(b => {
     const opt = document.createElement('option');
     opt.value = b.id;
-    opt.innerText = `${b.title} (${b.available_copies} available)`;
+    opt.innerText = `[${b.book_number || b.id}] ${b.title} (${b.available_copies} avail)`;
     sel.appendChild(opt);
   });
 }
@@ -649,15 +624,18 @@ async function fetchLiveStats() {
       issued = stats.activeLoans;
       activeStudents = stats.activeStudents;
 
-      // Update badge
       const badge = document.getElementById('liveDbBadge');
       if (badge) badge.innerText = `${stats.databaseAdapter} ACTIVE`;
     } else {
-      // Public fallback calculation from catalog
-      total = books.length;
-      available = books.reduce((sum, b) => sum + (b.available_copies || 0), 0);
-      issued = books.reduce((sum, b) => sum + ((b.total_copies || 1) - (b.available_copies || 0)), 0);
-      activeStudents = 1840;
+      const data = await apiRequest('/api/books/stats/summary');
+      const stats = data.stats;
+      total = stats.totalBooks;
+      available = stats.availableCopies;
+      issued = stats.activeLoans;
+      activeStudents = stats.activeStudents;
+
+      const badge = document.getElementById('liveDbBadge');
+      if (badge) badge.innerText = `${stats.databaseAdapter} ACTIVE`;
     }
 
     animateNumber('statTotalBooks', total);
@@ -692,56 +670,198 @@ function animateNumber(elementId, targetNum) {
 }
 
 // -----------------------------------------------------------------------------
-// E-RESOURCES TAB
+// E-RESOURCES TAB (EXACT 6 OFFICIAL CATEGORIES)
 // -----------------------------------------------------------------------------
+const ERESOURCE_CATEGORIES = [
+  {
+    code: 'syllabus',
+    label: 'Syllabus & Curriculum',
+    desc: 'Semester-wise syllabus for CST, EE and ETCE.',
+    icon: 'fa-graduation-cap',
+    theme: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30'
+  },
+  {
+    code: 'question_papers',
+    label: 'Previous Year Question Papers',
+    desc: 'Previous examination question papers organised by department, semester and subject.',
+    icon: 'fa-file-lines',
+    theme: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30'
+  },
+  {
+    code: 'lab_manuals',
+    label: 'Lab Manuals',
+    desc: 'Practical manuals and laboratory materials for all departments.',
+    icon: 'fa-flask-vial',
+    theme: 'text-purple-400 bg-purple-500/10 border-purple-500/30'
+  },
+  {
+    code: 'ebooks',
+    label: 'E-Books & Study Materials',
+    desc: 'Subject-wise educational PDFs and study materials.',
+    icon: 'fa-book-open-reader',
+    theme: 'text-teal-400 bg-teal-500/10 border-teal-500/30'
+  },
+  {
+    code: 'project_reports',
+    label: 'Project Reports',
+    desc: 'Previous student projects and technical documentation.',
+    icon: 'fa-diagram-project',
+    theme: 'text-amber-400 bg-amber-500/10 border-amber-500/30'
+  },
+  {
+    code: 'reference_materials',
+    label: 'Reference Materials',
+    desc: 'Technical reference notes, engineering documents and academic resources.',
+    icon: 'fa-layer-group',
+    theme: 'text-pink-400 bg-pink-500/10 border-pink-500/30'
+  }
+];
+
+let cachedEResources = [];
+
+function renderEResourceCategoryCards(countsMap = {}) {
+  const container = document.getElementById('eresourceCategoryCards');
+  if (!container) return;
+
+  const activeType = document.getElementById('eresourceTypeFilter')?.value || 'all';
+  container.innerHTML = '';
+
+  ERESOURCE_CATEGORIES.forEach(cat => {
+    const isActive = activeType === cat.code;
+    const count = countsMap[cat.code] || 0;
+    const card = document.createElement('div');
+    card.className = `glass-card p-6 rounded-3xl cursor-pointer transition-all group flex flex-col justify-between ${isActive ? 'border-cyan-400 bg-cyan-500/5 shadow-lg shadow-cyan-500/10' : 'hover:border-cyan-400/50'}`;
+    card.setAttribute('data-tilt', '');
+    card.setAttribute('data-tilt-max', '6');
+    card.onclick = () => selectEResourceCategory(cat.code);
+
+    card.innerHTML = `
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-14 h-14 rounded-2xl ${cat.theme} border flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+            <i class="fa-solid ${cat.icon}"></i>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-slate-900 border border-slate-700 text-slate-300">
+            ${count} ${count === 1 ? 'File' : 'Files'}
+          </span>
+        </div>
+        <h4 class="font-extrabold text-base mb-2 text-slate-100 group-hover:text-cyan-300 transition-colors">${escapeHtml(cat.label)}</h4>
+        <p class="text-slate-400 text-xs leading-relaxed">${escapeHtml(cat.desc)}</p>
+      </div>
+      <div class="pt-4 mt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-cyan-400">
+        <span>${isActive ? 'Showing Selected' : 'Browse Category'}</span>
+        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectEResourceCategory(code) {
+  const sel = document.getElementById('eresourceTypeFilter');
+  if (!sel) return;
+  sel.value = sel.value === code ? 'all' : code;
+  playSound('click');
+  fetchEResources();
+}
+
+function formatFileSize(bytes) {
+  if (!bytes) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 async function fetchEResources() {
   const grid = document.getElementById('eresourcesGrid');
   if (!grid) return;
 
+  const type = document.getElementById('eresourceTypeFilter')?.value || 'all';
+  const department = document.getElementById('eresourceDeptFilter')?.value || 'all';
+  const semester = document.getElementById('eresourceSemFilter')?.value || 'all';
+  const search = document.getElementById('eresourceSearch')?.value.trim() || '';
+
+  const params = new URLSearchParams();
+  if (type !== 'all') params.set('type', type);
+  if (department !== 'all') params.set('department', department);
+  if (semester !== 'all') params.set('semester', semester);
+  if (search) params.set('search', search);
+
   try {
-    const data = await apiRequest('/api/eresources');
+    const [catData, data] = await Promise.all([
+      apiRequest('/api/eresources/categories'),
+      apiRequest(`/api/eresources?${params.toString()}`)
+    ]);
+
+    const countsMap = {};
+    (catData.categories || []).forEach(c => { countsMap[c.code] = c.count; });
+    renderEResourceCategoryCards(countsMap);
+
     const resources = data.resources || [];
+    cachedEResources = resources;
+
+    const countBadge = document.getElementById('eresourceCountBadge');
+    if (countBadge) countBadge.innerText = `${resources.length} ${resources.length === 1 ? 'Document' : 'Documents'}`;
+
+    const heading = document.getElementById('eresourceListHeading');
+    if (heading) {
+      const catMeta = ERESOURCE_CATEGORIES.find(c => c.code === type);
+      heading.innerText = catMeta ? catMeta.label : 'All Available Documents';
+    }
 
     grid.innerHTML = '';
     if (resources.length === 0) {
-      grid.innerHTML = '<p class="col-span-full text-center text-xs text-slate-400 py-10">No digital resources currently listed.</p>';
+      grid.innerHTML = `
+        <div class="col-span-full text-center py-12 glass-card rounded-2xl border border-slate-800 space-y-2">
+          <i class="fa-solid fa-folder-open text-3xl text-slate-500"></i>
+          <p class="text-xs font-bold text-slate-300">No PDF documents have been uploaded under this filter yet.</p>
+          <p class="text-[11px] text-slate-500">Administrators and Librarians can upload verified PDF documents using the "Upload / Add Resource" button.</p>
+        </div>
+      `;
       return;
     }
 
+    const isStaff = currentUser && ['admin', 'librarian'].includes(currentUser.role);
+
     resources.forEach(r => {
+      const meta = ERESOURCE_CATEGORIES.find(c => c.code === r.resource_type) || ERESOURCE_CATEGORIES[3];
       const card = document.createElement('div');
       card.className = 'glass-card p-6 rounded-3xl hover:border-cyan-400/50 transition-all group flex flex-col justify-between';
-      card.setAttribute('data-tilt', '');
 
-      let icon = 'fa-atom';
-      let theme = 'text-cyan-400 bg-cyan-500/10';
-      if (r.resource_type === 'journal') {
-        icon = 'fa-microchip';
-        theme = 'text-emerald-400 bg-emerald-500/10';
-      } else if (r.resource_type === 'syllabus') {
-        icon = 'fa-graduation-cap';
-        theme = 'text-purple-400 bg-purple-500/10';
-      }
+      const downloadHtml = r.has_pdf
+        ? `<a href="${API_BASE}${r.download_url}" target="_blank" onclick="playSound('click')" class="inline-flex items-center text-xs font-extrabold uppercase tracking-wider text-emerald-400 hover:text-emerald-300">
+             <i class="fa-solid fa-download mr-2 text-[11px]"></i> Download PDF ${r.file_size ? `<span class="ml-1.5 text-[9px] text-slate-400">(${formatFileSize(r.file_size)})</span>` : ''}
+           </a>`
+        : `<span class="inline-flex items-center text-[10px] font-bold uppercase tracking-wider text-amber-400/90">
+             <i class="fa-solid fa-clock mr-1.5"></i> No PDF Uploaded Yet
+           </span>`;
 
       card.innerHTML = `
         <div>
-          <div class="w-14 h-14 rounded-2xl ${theme} flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
-            <i class="fa-solid ${icon}"></i>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full ${meta.theme} border">
+              ${escapeHtml(r.type_label || meta.label)}
+            </span>
           </div>
-          <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 mb-2 inline-block">
-            ${r.category_name || 'General Engineering'}
-          </span>
-          <h4 class="font-extrabold text-base mb-2 text-slate-100">${r.title}</h4>
-          <p class="text-slate-400 text-xs mb-6 leading-relaxed line-clamp-3">${r.description || ''}</p>
+          <h4 class="font-extrabold text-base mb-1.5 text-slate-100">${escapeHtml(r.title)}</h4>
+          <div class="flex flex-wrap gap-1.5 mb-2.5 text-[9px] font-bold uppercase">
+            ${r.department ? `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-cyan-300">${escapeHtml(r.department)}</span>` : ''}
+            ${r.semester ? `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-purple-300">${escapeHtml(r.semester)}</span>` : ''}
+            ${r.subject ? `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">${escapeHtml(r.subject)}</span>` : ''}
+          </div>
+          <p class="text-slate-400 text-xs mb-5 leading-relaxed line-clamp-3">${escapeHtml(r.description || '')}</p>
         </div>
-        <div class="flex items-center justify-between pt-4 border-t border-slate-800">
-          <a href="${r.external_url}" target="_blank" onclick="playSound('click')" class="inline-flex items-center text-xs font-extrabold uppercase tracking-wider text-cyan-400 hover:text-cyan-300">
-            Launch Database <i class="fa-solid fa-arrow-up-right-from-square ml-2 text-[10px]"></i>
-          </a>
-          ${currentUser && ['admin', 'librarian'].includes(currentUser.role) ? `
-            <button onclick="handleDeleteEResource(${r.id}); playSound('close');" class="text-slate-500 hover:text-pink-400 text-xs" title="Delete Resource">
-              <i class="fa-solid fa-trash"></i>
-            </button>
+        <div class="flex items-center justify-between pt-4 border-t border-slate-800 gap-2">
+          ${downloadHtml}
+          ${isStaff ? `
+            <div class="flex items-center space-x-2">
+              <button onclick="openEditResourceModal(${r.id}); playSound('open');" class="text-slate-400 hover:text-cyan-400 text-xs" title="Edit Resource">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button onclick="handleDeleteEResource(${r.id}); playSound('close');" class="text-slate-400 hover:text-pink-400 text-xs" title="Delete Resource">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
           ` : ''}
         </div>
       `;
@@ -1030,6 +1150,8 @@ async function fetchStudentPortal() {
       }
     }
 
+    // Also load student's submitted manual Book Issue Forms
+    await fetchStudentIssueForms();
   } catch (err) {
     console.error('Fetch student portal error:', err);
   }
@@ -1046,6 +1168,7 @@ async function fetchLibrarianPanel() {
   }
 
   try {
+    await fetchLibrarianIssueForms();
     const [overdueData, requestsData] = await Promise.all([
       apiRequest('/api/loans/overdue'),
       apiRequest('/api/requests/all')
@@ -1214,20 +1337,8 @@ async function handleStudentBorrowOrReserve(bookId, type) {
     return;
   }
 
-  if (type === 'borrow') {
-    // Open prompt or issue
-    openIssueModalWithBook(bookId);
-  } else {
-    // Reserve
-    try {
-      const data = await apiRequest('/api/reservations', 'POST', { book_id: bookId });
-      showToast(data.message, 'success');
-      fetchBooks();
-      fetchNotifications();
-    } catch (err) {
-      showToast(err.message, 'error');
-    }
-  }
+  // Manual college procedure: always open printable Book Issue Form instead of automatic issue/reservation
+  openIssueFormModal(bookId);
 }
 
 function openIssueModalWithBook(bookId) {
@@ -1391,9 +1502,18 @@ async function handleDeleteBook(bookId) {
 }
 
 // -----------------------------------------------------------------------------
-// ADD BOOK MODAL LOGIC
+// ADD / EDIT BOOK MODAL LOGIC
 // -----------------------------------------------------------------------------
 function openAddBookModal() {
+  document.getElementById('editBookId').value = '';
+  document.getElementById('bookForm').reset();
+  document.getElementById('bookModalHeading').innerHTML = '<i class="fa-solid fa-book-medical mr-2.5"></i> Add Book Record';
+  document.getElementById('bookModalSubmitBtn').innerText = 'Save New Book Record';
+  document.getElementById('newBookCopies').value = 0;
+  document.getElementById('newBookAvailCopies').value = 0;
+  document.getElementById('newBookStockStatus').value = 'catalogue_only';
+  document.getElementById('newBookShelf').value = 'TBD';
+
   const modal = document.getElementById('addBookModal');
   const content = document.getElementById('addBookModalContent');
   modal.classList.remove('hidden');
@@ -1402,6 +1522,43 @@ function openAddBookModal() {
     content.classList.remove('scale-90');
     content.classList.add('scale-100');
   }, 10);
+}
+
+async function openEditBookModal(bookId) {
+  try {
+    const data = await apiRequest(`/api/books/${bookId}`);
+    const b = data.book;
+    document.getElementById('editBookId').value = b.id;
+    document.getElementById('bookModalHeading').innerHTML = '<i class="fa-solid fa-pen-to-square mr-2.5"></i> Edit Book & Stock';
+    document.getElementById('bookModalSubmitBtn').innerText = 'Update Book Record';
+
+    document.getElementById('newBookNumber').value = b.book_number || '';
+    document.getElementById('newBookTitle').value = b.title || '';
+    document.getElementById('newBookAuthor').value = b.author_name || '';
+    document.getElementById('newBookSubject').value = b.subject || '';
+    document.getElementById('newBookCategory').value = b.department || b.category_code || 'CST';
+    document.getElementById('newBookSemester').value = b.semester || 'Semester 1';
+    document.getElementById('newBookBookCat').value = b.book_category || 'Textbooks';
+    document.getElementById('newBookIsbn').value = b.isbn || '';
+    document.getElementById('newBookPublisher').value = b.publisher_name || '';
+    document.getElementById('newBookShelf').value = b.shelf_number || 'TBD';
+    document.getElementById('newBookStockStatus').value = b.stock_status || 'catalogue_only';
+    document.getElementById('newBookCopies').value = b.total_copies ?? 0;
+    document.getElementById('newBookAvailCopies').value = b.available_copies ?? 0;
+    document.getElementById('newBookCover').value = b.cover_url || '';
+    document.getElementById('newBookDesc').value = b.description || '';
+
+    const modal = document.getElementById('addBookModal');
+    const content = document.getElementById('addBookModalContent');
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+      modal.classList.remove('opacity-0');
+      content.classList.remove('scale-90');
+      content.classList.add('scale-100');
+    }, 10);
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
 }
 
 function closeAddBookModal() {
@@ -1415,19 +1572,30 @@ function closeAddBookModal() {
 
 async function handleAddBookSubmit(e) {
   e.preventDefault();
+  const editId = document.getElementById('editBookId').value;
   const payload = {
-    title: document.getElementById('newBookTitle').value,
-    author_name: document.getElementById('newBookAuthor').value,
+    book_number: document.getElementById('newBookNumber').value.trim(),
+    title: document.getElementById('newBookTitle').value.trim(),
+    author_name: document.getElementById('newBookAuthor').value.trim(),
+    subject: document.getElementById('newBookSubject').value.trim(),
+    department: document.getElementById('newBookCategory').value,
     category_name: document.getElementById('newBookCategory').value,
-    isbn: document.getElementById('newBookIsbn').value,
+    semester: document.getElementById('newBookSemester').value,
+    book_category: document.getElementById('newBookBookCat').value,
+    isbn: document.getElementById('newBookIsbn').value.trim(),
+    publisher_name: document.getElementById('newBookPublisher').value.trim(),
+    shelf_number: document.getElementById('newBookShelf').value.trim(),
+    stock_status: document.getElementById('newBookStockStatus').value,
     total_copies: document.getElementById('newBookCopies').value,
-    publisher_name: document.getElementById('newBookPublisher').value,
-    shelf_location: document.getElementById('newBookShelf').value,
-    description: document.getElementById('newBookDesc').value
+    available_copies: document.getElementById('newBookAvailCopies').value,
+    cover_url: document.getElementById('newBookCover').value.trim(),
+    description: document.getElementById('newBookDesc').value.trim()
   };
 
   try {
-    const data = await apiRequest('/api/books', 'POST', payload);
+    const data = editId
+      ? await apiRequest(`/api/books/${editId}`, 'PUT', payload)
+      : await apiRequest('/api/books', 'POST', payload);
     closeAddBookModal();
     playSound('success');
     showToast(data.message, 'success');
@@ -1448,25 +1616,56 @@ async function viewBookDetails(bookId) {
     const data = await apiRequest(`/api/books/${bookId}`);
     const b = data.book;
 
+    document.getElementById('detModalBookNumber').innerText = b.book_number || `IGP-${b.id}`;
     document.getElementById('detModalTitle').innerText = b.title;
     document.getElementById('detModalAuthor').innerText = b.author_name;
-    document.getElementById('detModalCategory').innerText = b.category_name;
-    document.getElementById('detModalIsbn').innerText = b.isbn;
-    document.getElementById('detModalPublisher').innerText = `${b.publisher_name || 'Standard Edition'} (${b.publication_year || 2026})`;
-    document.getElementById('detModalDesc').innerText = b.description || 'No detailed abstract recorded.';
+    document.getElementById('detModalCategory').innerText = b.department ? `${b.department} — ${b.category_name}` : b.category_name;
+    document.getElementById('detModalSemester').innerText = b.semester || 'Not assigned';
+    document.getElementById('detModalSubject').innerText = b.subject || 'General';
+    document.getElementById('detModalBookCat').innerText = b.book_category || 'Textbooks';
+    document.getElementById('detModalShelf').innerText = b.shelf_number || 'TBD';
+    document.getElementById('detModalIsbn').innerText = b.isbn || 'Not verified yet';
+    document.getElementById('detModalPublisher').innerText = b.publisher_name || 'Not verified yet';
+    document.getElementById('detModalDesc').innerText = b.description || 'No description recorded.';
+
+    const stockEl = document.getElementById('detModalStockStatus');
+    if (stockEl) {
+      if (b.stock_status === 'verified') {
+        stockEl.className = 'font-black text-emerald-400';
+        stockEl.innerText = `Physically Verified Stock (${b.available_copies}/${b.total_copies} Available)`;
+      } else {
+        stockEl.className = 'font-black text-amber-400';
+        stockEl.innerText = 'Catalogue Record Only — Physical Stock Pending Verification';
+      }
+    }
 
     const copiesList = document.getElementById('detModalCopiesList');
+    const copiesSection = document.getElementById('detModalCopiesSection');
     copiesList.innerHTML = '';
-    (b.copies || []).forEach(c => {
-      const el = document.createElement('div');
-      el.className = 'flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-800 text-[11px]';
-      el.innerHTML = `
-        <span class="font-mono text-cyan-400">${c.barcode}</span>
-        <span class="text-slate-400">${c.shelf_location || 'Stack Main'}</span>
-        <span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase ${c.status === 'available' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">${c.status}</span>
-      `;
-      copiesList.appendChild(el);
-    });
+    if ((b.copies || []).length === 0) {
+      if (copiesSection) copiesSection.classList.add('hidden');
+    } else {
+      if (copiesSection) copiesSection.classList.remove('hidden');
+      b.copies.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-800 text-[11px]';
+        el.innerHTML = `
+          <span class="font-mono text-cyan-400">${escapeHtml(c.barcode)}</span>
+          <span class="text-slate-400">${escapeHtml(c.shelf_location || 'TBD')}</span>
+          <span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase ${c.status === 'available' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">${escapeHtml(c.status)}</span>
+        `;
+        copiesList.appendChild(el);
+      });
+    }
+
+    const issueBtn = document.getElementById('detModalIssueFormBtn');
+    if (issueBtn) {
+      issueBtn.onclick = () => {
+        closeBookDetailsModal();
+        openIssueFormModal(b.id);
+        playSound('open');
+      };
+    }
 
     const modal = document.getElementById('bookDetailsModal');
     const content = document.getElementById('bookDetailsModalContent');
@@ -1636,6 +1835,54 @@ function showToast(message, type = 'success') {
 // SECONDARY MODALS (Resources, Notices, Profile, Staff, Metadata)
 // -----------------------------------------------------------------------------
 function openAddResourceModal() {
+  document.getElementById('editResourceId').value = '';
+  document.getElementById('resourceForm').reset();
+  document.getElementById('resModalHeading').innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-2.5"></i> Add E-Resource / Upload PDF';
+  document.getElementById('resModalSubmitBtn').innerText = 'Save E-Resource';
+  document.getElementById('resCurrentPdfNote').classList.add('hidden');
+  document.getElementById('resRemovePdf').checked = false;
+
+  const activeType = document.getElementById('eresourceTypeFilter')?.value;
+  if (activeType && activeType !== 'all') {
+    document.getElementById('resType').value = activeType;
+  }
+
+  const modal = document.getElementById('addResourceModal');
+  const content = document.getElementById('addResourceModalContent');
+  modal.classList.remove('hidden');
+  setTimeout(() => {
+    modal.classList.remove('opacity-0');
+    content.classList.remove('scale-90');
+    content.classList.add('scale-100');
+  }, 10);
+}
+
+function openEditResourceModal(id) {
+  const r = cachedEResources.find(item => item.id === id);
+  if (!r) return;
+
+  document.getElementById('editResourceId').value = r.id;
+  document.getElementById('resModalHeading').innerHTML = '<i class="fa-solid fa-pen-to-square mr-2.5"></i> Edit E-Resource';
+  document.getElementById('resModalSubmitBtn').innerText = 'Update E-Resource';
+  document.getElementById('resTitle').value = r.title || '';
+  document.getElementById('resType').value = r.resource_type || 'ebooks';
+  document.getElementById('resCategory').value = r.department || 'ALL';
+  document.getElementById('resSemester').value = r.semester || 'All';
+  document.getElementById('resSubject').value = r.subject || '';
+  document.getElementById('resAuthor').value = r.author || '';
+  document.getElementById('resDesc').value = r.description || '';
+  document.getElementById('resPdfFile').value = '';
+  document.getElementById('resRemovePdf').checked = false;
+
+  const pdfNote = document.getElementById('resCurrentPdfNote');
+  const pdfName = document.getElementById('resCurrentPdfName');
+  if (r.has_pdf && r.file_name) {
+    pdfName.innerText = `Current PDF: ${r.file_name}`;
+    pdfNote.classList.remove('hidden');
+  } else {
+    pdfNote.classList.add('hidden');
+  }
+
   const modal = document.getElementById('addResourceModal');
   const content = document.getElementById('addResourceModalContent');
   modal.classList.remove('hidden');
@@ -1655,19 +1902,49 @@ function closeAddResourceModal() {
   setTimeout(() => modal.classList.add('hidden'), 300);
 }
 
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Failed to read selected PDF file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 async function handleAddResourceSubmit(e) {
   e.preventDefault();
+  const editId = document.getElementById('editResourceId').value;
+  const fileInput = document.getElementById('resPdfFile');
+  const file = fileInput && fileInput.files && fileInput.files[0];
+
   const payload = {
-    title: document.getElementById('resTitle').value,
+    title: document.getElementById('resTitle').value.trim(),
     resource_type: document.getElementById('resType').value,
-    category_name: document.getElementById('resCategory').value,
-    author: document.getElementById('resAuthor').value,
-    external_url: document.getElementById('resUrl').value,
-    description: document.getElementById('resDesc').value
+    department: document.getElementById('resCategory').value,
+    semester: document.getElementById('resSemester').value,
+    subject: document.getElementById('resSubject').value.trim(),
+    author: document.getElementById('resAuthor').value.trim(),
+    description: document.getElementById('resDesc').value.trim(),
+    remove_pdf: document.getElementById('resRemovePdf')?.checked || false
   };
 
+  if (file) {
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      showToast('Only PDF (.pdf) documents are allowed.', 'error');
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      showToast('PDF file size must be 15 MB or less.', 'error');
+      return;
+    }
+    payload.pdf_filename = file.name;
+    payload.pdf_base64 = await readFileAsBase64(file);
+  }
+
   try {
-    const data = await apiRequest('/api/eresources', 'POST', payload);
+    const data = editId
+      ? await apiRequest(`/api/eresources/${editId}`, 'PUT', payload)
+      : await apiRequest('/api/eresources', 'POST', payload);
     closeAddResourceModal();
     playSound('success');
     showToast(data.message, 'success');
@@ -1878,6 +2155,270 @@ async function handleQuickAddAuthor(e) {
     closeMetadataModal();
     e.target.reset();
   } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+// -----------------------------------------------------------------------------
+// PRINTABLE MANUAL BOOK ISSUE FORM LOGIC (Real College Procedure)
+// -----------------------------------------------------------------------------
+function openIssueFormModal(bookId = null) {
+  const formDateEl = document.getElementById('formDate');
+  if (formDateEl && !formDateEl.value) {
+    formDateEl.value = new Date().toISOString().split('T')[0];
+  } else if (formDateEl) {
+    formDateEl.value = new Date().toISOString().split('T')[0];
+  }
+
+  // Prefill student details when logged in
+  if (currentUser && currentUser.role === 'student') {
+    document.getElementById('formStudentName').value = currentUser.name || '';
+    document.getElementById('formRollNumber').value = currentUser.student_id || '';
+    if (currentUser.department) {
+      const deptSel = document.getElementById('formDepartment');
+      for (const opt of deptSel.options) {
+        if (opt.value === currentUser.department) {
+          deptSel.value = currentUser.department;
+          break;
+        }
+      }
+    }
+    if (currentUser.semester) {
+      document.getElementById('formSemester').value = currentUser.semester;
+    }
+  }
+
+  // Autofill Book Number and Book Title if opened from a book card
+  if (bookId) {
+    const book = books.find(b => b.id === bookId);
+    if (book) {
+      document.getElementById('formBookNumber').value = book.book_number || `IGP-${book.id}`;
+      document.getElementById('formBookTitle').value = book.title || '';
+    }
+  } else {
+    document.getElementById('formBookNumber').value = '';
+    document.getElementById('formBookTitle').value = '';
+  }
+
+  const modal = document.getElementById('issueFormModal');
+  const content = document.getElementById('issueFormModalContent');
+  modal.classList.remove('hidden');
+  setTimeout(() => {
+    modal.classList.remove('opacity-0');
+    content.classList.remove('scale-90');
+    content.classList.add('scale-100');
+  }, 10);
+}
+
+function closeIssueFormModal() {
+  const modal = document.getElementById('issueFormModal');
+  const content = document.getElementById('issueFormModalContent');
+  content.classList.remove('scale-100');
+  content.classList.add('scale-90');
+  modal.classList.add('opacity-0');
+  setTimeout(() => modal.classList.add('hidden'), 300);
+}
+
+async function lookupBookNumberForForm() {
+  const bn = document.getElementById('formBookNumber').value.trim();
+  if (!bn) {
+    showToast('Enter a unique Book Number first.', 'info');
+    return;
+  }
+  try {
+    const data = await apiRequest(`/api/books/by-number/${encodeURIComponent(bn)}`);
+    document.getElementById('formBookNumber').value = data.book.book_number;
+    document.getElementById('formBookTitle').value = data.book.title;
+    showToast(`Found: ${data.book.title}`, 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function populatePrintSheetFromFields(data) {
+  document.getElementById('printStudentName').innerText = data.student_name || '';
+  document.getElementById('printRollNumber').innerText = data.roll_number || '';
+  document.getElementById('printDepartment').innerText = data.department || '';
+  document.getElementById('printSemester').innerText = data.semester || '';
+  document.getElementById('printBookNumber').innerText = data.book_number || '';
+  document.getElementById('printBookTitle').innerText = data.book_title || '';
+  document.getElementById('printFormDate').innerText = data.issue_date || '';
+}
+
+function printManualIssueForm() {
+  const data = {
+    student_name: document.getElementById('formStudentName').value.trim(),
+    roll_number: document.getElementById('formRollNumber').value.trim().toUpperCase(),
+    department: document.getElementById('formDepartment').value,
+    semester: document.getElementById('formSemester').value,
+    book_number: document.getElementById('formBookNumber').value.trim().toUpperCase(),
+    book_title: document.getElementById('formBookTitle').value.trim(),
+    issue_date: document.getElementById('formDate').value || new Date().toISOString().split('T')[0]
+  };
+  if (!data.student_name || !data.roll_number || !data.book_number || !data.book_title) {
+    showToast('Please complete Student Name, Roll Number, Book Number, and Book Title before printing.', 'error');
+    return;
+  }
+  populatePrintSheetFromFields(data);
+  window.print();
+}
+
+function reprintStoredIssueForm(form) {
+  populatePrintSheetFromFields(form);
+  window.print();
+}
+
+async function handleSubmitManualIssueForm(e) {
+  e.preventDefault();
+  const payload = {
+    student_name: document.getElementById('formStudentName').value.trim(),
+    roll_number: document.getElementById('formRollNumber').value.trim().toUpperCase(),
+    department: document.getElementById('formDepartment').value,
+    semester: document.getElementById('formSemester').value,
+    book_number: document.getElementById('formBookNumber').value.trim().toUpperCase(),
+    book_title: document.getElementById('formBookTitle').value.trim(),
+    issue_date: document.getElementById('formDate').value
+  };
+
+  try {
+    const data = await apiRequest('/api/issue-forms', 'POST', payload);
+    playSound('success');
+    showToast(data.message, 'success');
+    if (currentUser && currentUser.role === 'student') {
+      fetchStudentIssueForms();
+    } else if (currentUser && ['admin', 'librarian'].includes(currentUser.role)) {
+      fetchLibrarianIssueForms();
+    }
+  } catch (err) {
+    playSound('close');
+    showToast(err.message, 'error');
+  }
+}
+
+async function fetchStudentIssueForms() {
+  const container = document.getElementById('studentIssueFormsList');
+  if (!container || !currentUser) return;
+  try {
+    const data = await apiRequest('/api/issue-forms/my');
+    const forms = data.forms || [];
+    container.innerHTML = '';
+    if (forms.length === 0) {
+      container.innerHTML = '<p class="text-xs text-slate-400 p-4 glass-card rounded-2xl text-center">No Book Issue Forms submitted yet. Click "Issue Form" on any book to fill and print.</p>';
+      return;
+    }
+    forms.forEach(f => {
+      const badgeColor =
+        f.status === 'issued' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
+        f.status === 'returned' ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30' :
+        f.status === 'rejected' ? 'bg-pink-500/20 text-pink-400 border-pink-500/30' :
+        'bg-amber-500/20 text-amber-400 border-amber-500/30';
+      const el = document.createElement('div');
+      el.className = 'p-4 rounded-2xl glass-card border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs';
+      el.innerHTML = `
+        <div>
+          <div class="flex items-center space-x-2 mb-1">
+            <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase border ${badgeColor}">${escapeHtml(f.status)}</span>
+            <span class="font-mono text-cyan-400 text-[10px]">${escapeHtml(f.book_number)}</span>
+            <span class="text-slate-500 text-[10px]">${escapeHtml(f.issue_date)}</span>
+          </div>
+          <h4 class="font-bold text-slate-100">${escapeHtml(f.book_title)}</h4>
+          ${f.librarian_remarks ? `<p class="text-[10px] text-slate-400 italic mt-0.5">Librarian: ${escapeHtml(f.librarian_remarks)}</p>` : ''}
+        </div>
+        <button type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 hover:border-emerald-400 font-bold text-[10px] uppercase tracking-wider whitespace-nowrap">
+          <i class="fa-solid fa-print mr-1"></i> Reprint
+        </button>
+      `;
+      el.querySelector('button').onclick = () => reprintStoredIssueForm(f);
+      container.appendChild(el);
+    });
+  } catch (err) {
+    console.warn('Student issue forms error:', err);
+  }
+}
+
+async function fetchLibrarianIssueForms() {
+  const container = document.getElementById('librarianIssueFormsList');
+  const badge = document.getElementById('libFormsCountBadge');
+  if (!container) return;
+
+  const statusFilter = document.getElementById('libFormsStatusFilter')?.value || 'all';
+  try {
+    const data = await apiRequest(`/api/issue-forms?status=${encodeURIComponent(statusFilter)}`);
+    const forms = data.forms || [];
+    if (badge) badge.innerText = `${forms.length} ${forms.length === 1 ? 'Form' : 'Forms'}`;
+    container.innerHTML = '';
+
+    if (forms.length === 0) {
+      container.innerHTML = '<p class="text-xs text-slate-400 p-4 glass-card rounded-2xl text-center">No manual Book Issue Forms found for this status.</p>';
+      return;
+    }
+
+    forms.forEach(f => {
+      const badgeColor =
+        f.status === 'issued' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
+        f.status === 'returned' ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30' :
+        f.status === 'rejected' ? 'bg-pink-500/20 text-pink-400 border-pink-500/30' :
+        'bg-amber-500/20 text-amber-400 border-amber-500/30';
+
+      const el = document.createElement('div');
+      el.className = 'p-4 rounded-2xl glass-card border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs';
+      el.innerHTML = `
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase border ${badgeColor}">${escapeHtml(f.status)}</span>
+            <span class="font-mono text-cyan-400 text-[10px] font-bold">${escapeHtml(f.book_number)}</span>
+            <span class="text-slate-500 text-[10px]">Date: ${escapeHtml(f.issue_date)}</span>
+            ${f.return_date ? `<span class="text-cyan-400 text-[10px]">Returned: ${escapeHtml(f.return_date)}</span>` : ''}
+          </div>
+          <h4 class="font-bold text-slate-100 text-sm">${escapeHtml(f.book_title)}</h4>
+          <p class="text-slate-400 text-[11px]">
+            Student: <strong class="text-slate-200">${escapeHtml(f.student_name)}</strong>
+            (${escapeHtml(f.roll_number)}) • ${escapeHtml(f.department)} • ${escapeHtml(f.semester)}
+          </p>
+          ${f.stock_status === 'verified'
+            ? `<p class="text-[10px] text-emerald-400">Verified Stock: ${f.available_copies}/${f.total_copies} available</p>`
+            : `<p class="text-[10px] text-amber-400/90">Catalogue Record — Verify physical copy at shelf before issue</p>`}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-action="reprint" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-[10px] font-bold uppercase hover:border-cyan-400">
+            <i class="fa-solid fa-print mr-1"></i> Print
+          </button>
+          ${f.status === 'submitted' ? `
+            <button onclick="handleUpdateIssueFormStatus(${f.id}, 'issued')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30 text-[10px] font-black uppercase">
+              Mark Issued
+            </button>
+            <button onclick="handleUpdateIssueFormStatus(${f.id}, 'rejected')" class="px-3 py-1.5 rounded-xl bg-pink-500/10 text-pink-400 border border-pink-500/30 hover:bg-pink-500/20 text-[10px] font-bold uppercase">
+              Reject
+            </button>
+          ` : ''}
+          ${f.status === 'issued' ? `
+            <button onclick="handleUpdateIssueFormStatus(${f.id}, 'returned')" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30 text-[10px] font-black uppercase">
+              Mark Returned
+            </button>
+          ` : ''}
+        </div>
+      `;
+      el.querySelector('[data-action="reprint"]').onclick = () => reprintStoredIssueForm(f);
+      container.appendChild(el);
+    });
+  } catch (err) {
+    console.error('Librarian issue forms error:', err);
+  }
+}
+
+async function handleUpdateIssueFormStatus(formId, status) {
+  try {
+    const data = await apiRequest(`/api/issue-forms/${formId}/status`, 'PUT', {
+      status,
+      librarian_remarks: `Manually marked ${status} by ${currentUser.name}`
+    });
+    playSound('success');
+    showToast(data.message, 'success');
+    fetchLibrarianIssueForms();
+    fetchBooks();
+    fetchLiveStats();
+  } catch (err) {
+    playSound('close');
     showToast(err.message, 'error');
   }
 }

@@ -34,8 +34,9 @@ router.post('/', requireAuth, async (req, res) => {
       });
     }
 
-    // Determine initial status: if copies are available, ready for pickup immediately; otherwise pending
-    const initialStatus = book.available_copies > 0 ? 'ready_for_pickup' : 'pending';
+    // Manual college procedure: no instant approval or automatic ready_for_pickup.
+    // All reservation requests remain pending for manual Librarian review.
+    const initialStatus = 'pending';
 
     const expiry = new Date();
     expiry.setDate(expiry.getDate() + 7);
@@ -47,9 +48,7 @@ router.post('/', requireAuth, async (req, res) => {
       [book.id, userId, expiryStr, initialStatus]
     );
 
-    const message = initialStatus === 'ready_for_pickup'
-      ? `"${book.title}" is reserved and ready for you to pick up at the Central Library Circulation Counter!`
-      : `"${book.title}" is currently checked out. Your reservation has been queued and you will be notified as soon as a copy is returned.`;
+    const message = `"${book.title}" request recorded as pending. Please submit the printed Book Issue Form at the Library Desk for manual verification by the Librarian.`;
 
     await db.query(
       `INSERT INTO notifications (user_id, title, message, type, is_read, action_url)
